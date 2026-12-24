@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>카드뉴스 주문 안내</title>
+<link rel="stylesheet" href="../../node_modules/pretendard/dist/web/variable/pretendardvariable.css">
+<style>
+/* 소재: 주방 레일에 걸리는 주문 전표. 노란 먹지, 검정 글씨, 빨간 도장. */
+:root { --yellow:#ffd426; --ink:#17150f; --paper:#fffef8; --red:#d42a14; --soft:#5d584a; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:"Pretendard Variable","Malgun Gothic",sans-serif; color:var(--ink); word-break:keep-all; }
+.card { position:relative; width:1080px; height:1350px; overflow:hidden; background:var(--yellow); padding:130px 90px 100px; display:flex; flex-direction:column; }
+.card::before { content:""; position:absolute; inset:0 0 auto; height:44px; background:var(--ink); }
+h1,h2 { font-weight:850; letter-spacing:-.035em; line-height:1.18; }
+h1 { font-size:128px; line-height:1.18; }
+h2 { font-size:84px; }
+p { font-size:42px; line-height:1.5; font-weight:500; }
+.lead { margin-top:32px; }
+.fill { flex:1; display:flex; flex-direction:column; justify-content:center; }
+.page { position:absolute; right:90px; bottom:64px; font-size:32px; font-weight:700; font-variant-numeric:tabular-nums; }
+.end { padding-right:120px; font-weight:650; }
+.slip { background:var(--paper); padding:56px 60px; }
+
+.cover .slip { position:absolute; left:90px; right:90px; top:44px; bottom:190px; padding:150px 70px 70px; display:flex; flex-direction:column; justify-content:space-between;
+  clip-path:polygon(0 0,100% 0,100% 98%,95% 100%,90% 98%,85% 100%,80% 98%,75% 100%,70% 98%,65% 100%,60% 98%,55% 100%,50% 98%,45% 100%,40% 98%,35% 100%,30% 98%,25% 100%,20% 98%,15% 100%,10% 98%,5% 100%,0 98%); }
+.cover h1 em { font-style:normal; color:var(--red); }
+.cover .squares { display:grid; grid-template-columns:repeat(8,1fr); gap:14px; }
+.cover .squares i { aspect-ratio:4/5; background:var(--ink); }
+.cover .squares i:first-child { background:var(--red); }
+.cover > p { position:absolute; left:90px; bottom:82px; font-weight:700; }
+
+.form dl > div { display:grid; grid-template-columns:300px 1fr; align-items:center; height:104px; border-bottom:3px solid var(--ink); font-size:38px; }
+.form dl > div:first-child { height:150px; }
+.form dl > div:last-child { border:0; }
+.form dt { font-weight:700; }
+.form dd { font-weight:800; font-size:42px; color:var(--red); }
+.form dl > div:not(:first-child) dt { color:var(--soft); font-weight:500; }
+
+.steps ol { list-style:none; counter-reset:s; }
+.steps li { counter-increment:s; display:flex; align-items:center; gap:44px; height:136px; border-top:4px solid var(--ink); font-size:54px; font-weight:750; letter-spacing:-.02em; }
+.steps li::before { content:counter(s); width:60px; font-size:72px; font-weight:850; }
+.steps li.sub { color:var(--red); }
+
+.fact .slip { display:grid; gap:34px; }
+.fact .row { display:grid; grid-template-columns:200px 1fr; align-items:center; font-size:38px; font-weight:750; }
+.fact .row i { height:26px; background:#d9d5c6; }
+.fact .row:first-child i { height:52px; background:var(--ink); }
+
+.plan .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:24px; }
+.plan .grid i { aspect-ratio:4/5; background:var(--paper); }
+.plan .grid i:first-child { background:var(--red); }
+.plan .grid i:last-child { background:var(--ink); }
+.plan .key { display:flex; gap:56px; margin-top:44px; font-size:38px; font-weight:700; }
+.plan .key span { display:flex; align-items:center; gap:18px; }
+.plan .key span::before { content:""; width:32px; height:40px; background:var(--c); }
+
+.verdict .line { display:grid; grid-template-columns:370px 1fr; align-items:center; height:200px; border-top:4px solid var(--ink); font-size:46px; font-weight:650; }
+.verdict .stamp { justify-self:start; border:7px solid currentColor; padding:14px 26px; font-size:48px; font-weight:850; transform:rotate(-4deg); }
+.verdict .no { color:var(--red); }
+
+.size .fill { align-items:center; }
+.size .frame { position:relative; width:480px; height:600px; background:var(--paper); display:grid; place-items:center; font-size:42px; font-weight:750; margin-right:110px; margin-top:50px; }
+.size .w, .size .h { position:absolute; font-size:52px; font-weight:850; font-variant-numeric:tabular-nums; }
+.size .w { top:-88px; left:0; right:0; text-align:center; }
+.size .h { left:calc(100% + 34px); top:50%; transform:translateY(-50%); }
+.size .frame::before { content:""; position:absolute; top:-18px; left:0; right:0; height:5px; background:var(--ink); }
+.size .frame::after { content:""; position:absolute; left:calc(100% + 13px); top:0; bottom:0; width:5px; background:var(--ink); }
+
+.done .slip { font-size:54px; font-weight:800; letter-spacing:-.02em; }
+.done .slip div { display:flex; align-items:center; justify-content:space-between; height:150px; border-bottom:3px solid var(--ink); }
+.done .slip div:last-child { border:0; }
+.done svg { width:64px; height:64px; fill:none; stroke:var(--red); stroke-width:9; }
+</style>
+</head>
+<body>
+<section class="card cover">
+  <div class="slip"><h1>이슈 하나 쓰면<br>카드뉴스<br><em>8장</em>이<br>옵니다</h1><div class="squares"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <p>주문부터 이미지까지, 이용 안내</p>
+</section>
+<section class="card form">
+  <h2>주문서에 꼭 쓸 것은<br>주제 하나</h2>
+  <div class="fill"><dl class="slip">
+    <div><dt>주제</dt><dd>직장인을 위한 수면 관리</dd></div>
+    <div><dt>대상 독자</dt></div><div><dt>톤</dt></div><div><dt>꼭 포함할 내용</dt></div><div><dt>참고 자료</dt></div><div><dt>디자인 요청</dt></div>
+  </dl></div>
+  <p class="end">나머지 다섯 칸은 비워도 됩니다.</p><span class="page">2/8</span>
+</section>
+<section class="card steps">
+  <h2>등록하면<br>여섯 단계로 만듭니다</h2>
+  <div class="fill"><ol><li>자료조사</li><li>핵심 제목 추출</li><li>8장으로 요약</li><li>팩트체크</li><li>HTML 디자인</li><li>이미지 저장</li></ol></div>
+  <span class="page">3/8</span>
+</section>
+<section class="card fact">
+  <h2>조사할 때부터<br>출처를 붙입니다</h2>
+  <p class="lead">조사 담당이 원문을 열어<br>확인한 내용만 적습니다.</p>
+  <div class="fill"><div class="slip">
+    <div class="row"><span>사실</span><i></i></div><div class="row"><span>원문</span><i></i></div><div class="row"><span>출처</span><i style="width:70%"></i></div><div class="row"><span>기준 시점</span><i style="width:40%"></i></div>
+  </div></div>
+  <p class="end">찾지 못한 내용은 확인 못함으로 남깁니다.</p><span class="page">4/8</span>
+</section>
+<section class="card plan">
+  <h2>제목 한 줄,<br>그다음 여덟 장</h2>
+  <p class="lead">조사 결과를 관통하는 한 문장이<br>표지가 됩니다.</p>
+  <div class="fill"><div class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="key"><span style="--c:var(--red)">표지</span><span style="--c:var(--paper)">본문 6장</span><span style="--c:var(--ink)">마무리</span></div></div>
+  <span class="page">5/8</span>
+</section>
+<section class="card verdict">
+  <h2>다른 담당이<br>다시 확인합니다</h2>
+  <div class="fill">
+    <div class="line"><span class="stamp">확인됨</span><span>그대로 싣습니다</span></div>
+    <div class="line"><span class="stamp no">오해 소지</span><span>문장을 고칩니다</span></div>
+    <div class="line"><span class="stamp no">근거 없음</span><span>뺍니다</span></div>
+  </div>
+  <p class="end">모두 확인돼야 이미지로 저장합니다.</p><span class="page">6/8</span>
+</section>
+<section class="card size">
+  <h2>피드에 바로 올릴<br>크기로</h2>
+  <div class="fill"><div class="frame"><span class="w">1080</span><span class="h">1350</span>4:5 비율 PNG</div></div>
+  <p class="end">글자가 넘치거나 너무 작으면<br>저장을 멈춥니다.</p><span class="page">7/8</span>
+</section>
+<section class="card done">
+  <h2>완성되면<br>댓글로 받습니다</h2>
+  <div class="fill"><div class="slip">
+    <div>카드 이미지 8장<svg viewBox="0 0 64 64"><path d="M8 34l16 16L56 14"/></svg></div>
+    <div>게시글 문구<svg viewBox="0 0 64 64"><path d="M8 34l16 16L56 14"/></svg></div>
+    <div>출처 목록<svg viewBox="0 0 64 64"><path d="M8 34l16 16L56 14"/></svg></div>
+  </div></div>
+  <p class="end">다시 만들고 싶다면 내용을 고치고<br>라벨을 다시 붙이세요.</p><span class="page">8/8</span>
+</section>
+</body>
+</html>

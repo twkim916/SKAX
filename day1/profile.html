@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>김태우 — Kim Taewoo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+KR:wght@200;300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <style>
+    :root {
+      --limestone: #eeeae3;
+      --stone: #e3ddd2;
+      --ink: #1f1d1a;
+      --muted: #847c70;
+      --hair: rgba(31, 29, 26, 0.16);
+      --bronze: #8c6f4e;
+      --display: "Cormorant Garamond", "Times New Roman", serif;
+      --serif: "Noto Serif KR", "Batang", serif;
+      --sans: "Pretendard", -apple-system, "Malgun Gothic", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      overflow-x: clip;
+      font-family: var(--serif); font-weight: 300;
+      background: var(--limestone); color: var(--ink);
+      line-height: 1.8; word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    ::selection { background: var(--ink); color: var(--limestone); }
+
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+
+    .label {
+      font-family: var(--sans); font-size: 0.68rem; font-weight: 500;
+      letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted);
+    }
+
+    /* 상단 */
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 0 16px; border-bottom: 1px solid var(--hair);
+    }
+    .monogram { font-family: var(--display); font-size: 1.25rem; letter-spacing: 0.08em; }
+    .monogram i { color: var(--bronze); }
+    .topbar nav { display: flex; gap: 30px; }
+    .topbar nav a { position: relative; transition: color .4s; }
+    .topbar nav a::after {
+      content: ""; position: absolute; left: 0; bottom: -4px; width: 100%; height: 1px;
+      background: var(--ink); transform: scaleX(0); transform-origin: right; transition: transform .5s ease;
+    }
+    .topbar nav a:hover { color: var(--ink); }
+    .topbar nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+
+    /* 히어로 */
+    .hero {
+      display: grid; grid-template-columns: 1fr 340px; gap: 64px; align-items: end;
+      padding: 40px 0 30px;
+    }
+    .hero h1 {
+      font-family: var(--serif); font-weight: 200;
+      font-size: clamp(3.4rem, 8vw, 5.8rem); line-height: 1; letter-spacing: -0.03em;
+      margin-top: 22px;
+      position: relative; display: inline-block; z-index: 0;
+    }
+    /* 이름 뒤 먹 붓 획 (브론즈색) */
+    .hero h1 .ink {
+      position: absolute; z-index: -1; pointer-events: none;
+      left: -0.4em; width: 5.8em; top: 0.2em; height: 0.95em;
+      opacity: .32;
+    }
+    .hero .latin { position: relative; z-index: 1; }
+    .hero .latin {
+      font-family: var(--display); font-style: italic; font-weight: 300;
+      font-size: clamp(1.6rem, 3vw, 2.2rem); color: var(--bronze); margin-top: 6px;
+    }
+    .hero .statement { max-width: 440px; margin-top: 26px; font-size: 0.98rem; color: #4a453e; }
+    .facts {
+      display: flex; gap: 40px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--hair);
+    }
+    .facts div { display: flex; flex-direction: column; gap: 2px; }
+    .facts strong { font-weight: 400; font-size: 0.95rem; }
+
+    /* 아치 창 — 원근 회랑 */
+    .arch-window {
+      position: relative; width: 100%; aspect-ratio: 34 / 46;
+      border-radius: 170px 170px 0 0; overflow: hidden;
+      background: linear-gradient(180deg, #e6e0d5 0%, #d9d1c3 100%);
+      outline: 1px solid var(--hair); outline-offset: 10px;
+    }
+    .arch-window svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .glow {
+      position: absolute; left: 50%; top: 56%; width: 120px; height: 160px;
+      transform: translate(-50%, -50%); border-radius: 60px 60px 0 0;
+      background: radial-gradient(ellipse at 50% 70%, rgba(255, 246, 228, 0.95), rgba(255, 246, 228, 0) 70%);
+      opacity: .8;
+    }
+    .arch-caption { margin-top: 18px; display: flex; justify-content: space-between; }
+
+    /* 섹션 — 4열 */
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .col { padding: 26px 26px 30px; border-right: 1px solid var(--hair); }
+    .col:first-child { padding-left: 0; }
+    .col:last-child { border-right: none; padding-right: 0; }
+    .col-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+    .col-head .num { font-family: var(--display); font-style: italic; font-size: 1.6rem; color: var(--bronze); line-height: 1; }
+    .col p { font-size: 0.9rem; color: #4a453e; }
+
+    .edu + .edu { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); }
+    .edu .t { font-weight: 400; font-size: 0.96rem; }
+    .edu .s { font-size: 0.82rem; color: var(--muted); }
+    .edu .st { font-family: var(--display); font-style: italic; font-size: 0.98rem; color: var(--bronze); }
+
+    .list { list-style: none; }
+    .list li {
+      font-size: 0.9rem; padding: 5px 0; border-bottom: 1px solid var(--hair);
+      display: flex; justify-content: space-between;
+    }
+    .list li::after { content: "—"; color: var(--muted); }
+    .list li:last-child { border-bottom: none; }
+
+    .mail { font-family: var(--display); font-size: 1.28rem; display: inline-block; position: relative; }
+    .mail::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 1px; height: 1px;
+      background: var(--bronze); transform-origin: left; transition: transform .6s ease;
+    }
+    .mail:hover::after { transform: scaleX(0.25); }
+    .note { margin-top: 10px; font-size: 0.82rem; color: var(--muted); }
+
+    footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0 24px;
+    }
+
+    /* 겹겹이 쌓인 물결 면 (정지 — 읽는 데 방해되지 않게) */
+    .wave-stack { position: relative; overflow: hidden; margin: 0 calc(50% - 50vw); }
+    .wave-stack svg { position: absolute; top: 0; left: 0; width: 200%; height: 100%; }
+    .wave-stack svg:nth-child(2) { left: -18%; }
+    .wave-stack svg:nth-child(3) { left: -41%; }
+    .wave-stack svg:nth-child(4) { left: -63%; }
+    .wave-divider { height: 44px; }
+    .wave-footer { height: 70px; margin-top: 10px; }
+    .footer-band { background: #d9d1c3; margin: 0 calc(50% - 50vw); }
+    .footer-band footer { max-width: 1100px; margin: 0 auto; padding: 4px 40px 22px; color: #6f675b; }
+
+    /* ───── 인트로: 분자 네트워크 ───── */
+    body.intro { overflow: hidden; }
+    body:not(.revealed) .reveal { animation-play-state: paused; }
+    #intro { position: fixed; inset: 0; z-index: 100; background: var(--limestone); }
+    #space { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .intro-ui {
+      position: absolute; inset: 0; display: flex;
+      align-items: center; justify-content: center;
+      pointer-events: none; will-change: transform, opacity;
+    }
+    .intro-inner {
+      display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+      opacity: 0; animation: welcome 1s ease .2s forwards;
+    }
+    @keyframes welcome { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .intro-ui .hello { font-family: var(--display); font-style: italic; font-weight: 300; font-size: 1.3rem; color: var(--bronze); }
+    #welcome {
+      font-family: var(--serif); font-weight: 200; font-size: clamp(1.8rem, 4.2vw, 2.8rem);
+      letter-spacing: -0.01em; line-height: 1.3; padding: 6px 56px;
+      background: radial-gradient(closest-side, rgba(238,234,227,.92), rgba(238,234,227,0));
+    }
+
+    /* 스크롤 안내 */
+    .intro-cue {
+      position: absolute; left: 0; right: 0; bottom: 34px; margin: 0 auto; width: max-content;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      background: none; border: 0; cursor: pointer; color: var(--muted);
+      opacity: 0; animation: welcome 1s ease 1s forwards;
+    }
+    .intro-cue .line { position: relative; width: 1px; height: 52px; background: var(--hair); overflow: hidden; }
+    .intro-cue .line::after {
+      content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%;
+      background: var(--ink); animation: cue 2s cubic-bezier(.6,0,.4,1) infinite;
+    }
+    @keyframes cue { 0% { top: -40%; } 100% { top: 100%; } }
+    .intro-cue:hover .label, .intro-cue:focus-visible .label { color: var(--ink); }
+    .intro-cue:focus-visible { outline: none; }
+
+    /* 인트로가 끝나면 숨김 (맨 위에서 위로 스크롤하면 다시 나타남) */
+    #intro.done { visibility: hidden; }
+    .wrap { transform-origin: 50% 35vh; }
+    body.intro .wrap { opacity: 0; }
+
+    /* 등장 */
+    .reveal { opacity: 0; transform: translateY(10px); animation: reveal 1.2s cubic-bezier(.2,.7,.2,1) forwards; }
+    .d1 { animation-delay: .1s; } .d2 { animation-delay: .25s; } .d3 { animation-delay: .4s; } .d4 { animation-delay: .55s; }
+    @keyframes reveal { to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; animation: none; }
+      .glow { animation: none; }
+    }
+
+    @media (max-width: 860px) {
+      .wrap { padding: 0 22px; }
+      .topbar nav { display: none; }
+      .hero { grid-template-columns: 1fr; gap: 36px; }
+      .arch-window-wrap { max-width: 300px; }
+      .grid { grid-template-columns: 1fr 1fr; }
+      .col, .col:first-child, .col:last-child { padding: 22px 0; border-right: none; border-bottom: 1px solid var(--hair); }
+      .col:nth-child(odd) { padding-right: 20px; border-right: 1px solid var(--hair); }
+      .col:nth-child(even) { padding-left: 20px; }
+    }
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: 1fr; }
+      .col:nth-child(odd), .col:nth-child(even) { padding: 20px 0; border-right: none; }
+    }
+  </style>
+</head>
+<body class="intro">
+
+  <!-- 인트로: 연결된 노드 사이를 지나 소개 페이지로 -->
+  <div id="intro">
+    <canvas id="space" aria-hidden="true"></canvas>
+    <div class="intro-ui" id="introUi">
+      <div class="intro-inner">
+        <span class="hello">Welcome</span>
+        <h2 id="welcome">환영합니다</h2>
+      </div>
+    </div>
+    <button class="intro-cue" id="introCue" type="button" aria-label="아래로 스크롤해 들어가기">
+      <span class="label">Scroll</span>
+      <span class="line"></span>
+    </button>
+  </div>
+
+  <div class="wrap">
+
+    <div class="topbar reveal">
+      <span class="monogram">K<i>·</i>T</span>
+      <nav class="label">
+        <a href="#about">About</a>
+        <a href="#education">Education</a>
+        <a href="#interests">Interests</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+
+    <header class="hero">
+      <div>
+        <div class="label reveal d1">Portfolio — MMXXVI</div>
+        <h1 class="reveal d2">김태우<canvas class="ink" id="ink" aria-hidden="true"></canvas></h1>
+        <div class="latin reveal d2">Kim Taewoo</div>
+        <p class="statement reveal d3">데이터 위에 단단한 기초를 세우는 사람.<br>대구가톨릭대학교 AI빅데이터공학과에 재학 중이며, 현재 SKAX 과정을 이수하고 있습니다.</p>
+        <div class="facts reveal d4">
+          <div><span class="label">Major</span><strong>AI빅데이터공학</strong></div>
+          <div><span class="label">Program</span><strong>SKAX</strong></div>
+          <div><span class="label">Focus</span><strong>AI · Big Data</strong></div>
+        </div>
+      </div>
+
+      <div class="arch-window-wrap reveal d3">
+        <div class="arch-window" aria-hidden="true">
+          <div class="glow"></div>
+          <!-- 끝없이 이어지는 아치 회랑 -->
+          <svg viewBox="0 0 340 460" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <path id="a" d="M24 460 V190 A146 146 0 0 1 316 190 V460" fill="none" vector-effect="non-scaling-stroke"/>
+            </defs>
+            <g stroke="#1f1d1a" stroke-width="1" vector-effect="non-scaling-stroke" fill="none">
+              <use href="#a" opacity=".55" transform="translate(170 300) scale(.80) translate(-170 -300)"/>
+              <use href="#a" opacity=".48" transform="translate(170 300) scale(.64) translate(-170 -300)"/>
+              <use href="#a" opacity=".40" transform="translate(170 300) scale(.51) translate(-170 -300)"/>
+              <use href="#a" opacity=".33" transform="translate(170 300) scale(.41) translate(-170 -300)"/>
+              <use href="#a" opacity=".27" transform="translate(170 300) scale(.33) translate(-170 -300)"/>
+              <use href="#a" opacity=".22" transform="translate(170 300) scale(.26) translate(-170 -300)"/>
+              <use href="#a" opacity=".18" transform="translate(170 300) scale(.21) translate(-170 -300)"/>
+            </g>
+            <!-- 바닥 원근선 -->
+            <g stroke="#1f1d1a" stroke-width=".6" opacity=".28">
+              <line x1="0" y1="460" x2="170" y2="300"/><line x1="340" y1="460" x2="170" y2="300"/>
+              <line x1="90" y1="460" x2="170" y2="300"/><line x1="250" y1="460" x2="170" y2="300"/>
+              <line x1="170" y1="460" x2="170" y2="300"/>
+            </g>
+            <g stroke="#1f1d1a" stroke-width=".6" opacity=".18">
+              <line x1="0" y1="428" x2="340" y2="428"/><line x1="0" y1="398" x2="340" y2="398"/>
+              <line x1="0" y1="374" x2="340" y2="374"/><line x1="0" y1="355" x2="340" y2="355"/>
+              <line x1="0" y1="340" x2="340" y2="340"/>
+            </g>
+          </svg>
+        </div>
+        <div class="arch-caption label"><span>Fig. I</span><span>Porticus</span></div>
+      </div>
+    </header>
+
+    <!-- 물결 띠: 짙은 층 위에 옅은 층을 겹쳐 리본처럼 -->
+    <div class="wave-stack wave-divider reveal d4" aria-hidden="true">
+      <svg viewBox="0 0 2400 44" preserveAspectRatio="none"><path data-wave="400,7,12" fill="rgba(140,111,78,.22)"/></svg>
+      <svg viewBox="0 0 2400 44" preserveAspectRatio="none"><path data-wave="300,7,18" fill="#d9d1c3"/></svg>
+      <svg viewBox="0 0 2400 44" preserveAspectRatio="none"><path data-wave="240,6,25" fill="#e3ddd2"/></svg>
+      <svg viewBox="0 0 2400 44" preserveAspectRatio="none"><path data-wave="400,6,33" fill="#eeeae3"/></svg>
+    </div>
+
+    <main class="grid">
+      <section class="col reveal d3" id="about">
+        <div class="col-head"><span class="num">i.</span><span class="label">About</span></div>
+        <!-- ✏️ 자유롭게 수정하세요 -->
+        <p>데이터 속에서 의미를 찾고, 그것을 실제 문제 해결로 연결하는 일에 관심이 많습니다. 기초를 다지며 한 단계씩 성장하고 있습니다.</p>
+      </section>
+
+      <section class="col reveal d3" id="education">
+        <div class="col-head"><span class="num">ii.</span><span class="label">Education</span></div>
+        <div class="edu">
+          <div class="t">SKAX 과정</div>
+          <div class="s">실무 프로젝트 중심 교육</div>
+          <div class="st">in progress</div>
+        </div>
+        <div class="edu">
+          <div class="t">대구가톨릭대학교</div>
+          <div class="s">AI빅데이터공학과</div>
+          <div class="st">enrolled</div>
+        </div>
+      </section>
+
+      <section class="col reveal d4" id="interests">
+        <div class="col-head"><span class="num">iii.</span><span class="label">Interests</span></div>
+        <!-- ✏️ 본인의 관심 분야·기술 스택으로 바꿔주세요 -->
+        <ul class="list">
+          <li>인공지능</li>
+          <li>빅데이터 분석</li>
+          <li>머신러닝</li>
+          <li>데이터 시각화</li>
+        </ul>
+      </section>
+
+      <section class="col reveal d4" id="contact">
+        <div class="col-head"><span class="num">iv.</span><span class="label">Contact</span></div>
+        <a class="mail" href="mailto:twkim916@gmail.com">twkim916@gmail.com</a>
+        <p class="note">편하게 연락 주세요.</p>
+      </section>
+    </main>
+
+    <!-- 바닥으로 차오르는 물결 -->
+    <div class="wave-stack wave-footer reveal d4" aria-hidden="true">
+      <svg viewBox="0 0 2400 70" preserveAspectRatio="none"><path data-wave="400,10,22" fill="rgba(140,111,78,.14)"/></svg>
+      <svg viewBox="0 0 2400 70" preserveAspectRatio="none"><path data-wave="400,9,34" fill="#e3ddd2"/></svg>
+      <svg viewBox="0 0 2400 70" preserveAspectRatio="none"><path data-wave="300,8,46" fill="#ddd5c8"/></svg>
+      <svg viewBox="0 0 2400 70" preserveAspectRatio="none"><path data-wave="600,7,58" fill="#d9d1c3"/></svg>
+    </div>
+
+    <div class="footer-band">
+    <footer class="label">
+      <span>© MMXXVI Kim Taewoo</span>
+      <span>AI · Big Data</span>
+    </footer>
+    </div>
+  </div>
+
+  <script>
+    // 이름 뒤 먹 붓 획 — 꽉 찬 몸통, 뭉툭하고 거친 시작, 마른 붓 자국, 오른쪽으로 흩어지는 붓털
+    (() => {
+      const canvas = document.getElementById('ink');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = 600, H = 160;                    // 그리기 좌표계
+      const COLOR = '#8c6f4e';                   // 브론즈 (투명도는 CSS opacity로 균일하게)
+
+      function seeded(seed) {
+        return () => {
+          seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+          let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function noise1(x, s) {
+        const i = Math.floor(x), f = x - i;
+        const h = n => { const v = Math.sin((n + s * 57.3) * 127.1) * 43758.5453; return v - Math.floor(v); };
+        const u = f * f * (3 - 2 * f);
+        return h(i) * (1 - u) + h(i + 1) * u;
+      }
+      const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+      // 획의 중심선과 두께: 왼쪽은 두껍고 뭉툭, 오른쪽으로 갈수록 얇아지며 살짝 위로 올라감
+      const X0 = 14, X1 = 590;
+      const centerY = t => 92 - 10 * t - 6 * Math.sin(t * Math.PI);
+      const halfH = t => 64 * Math.pow(smooth(0, 0.05, t), 0.4) * (1 - 0.55 * Math.pow(t, 1.3));
+
+      function draw() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cw = canvas.clientWidth, ch = canvas.clientHeight;
+        if (!cw || !ch) return;
+        canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+        const sx = cw / W, sy = ch / H;
+        ctx.setTransform(dpr * sx, 0, 0, dpr * sy, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = COLOR;
+        ctx.fillStyle = COLOR;
+        const rnd = seeded(916);
+        const lwScale = 1 / Math.min(sx, sy);
+
+        // 1) 붓털: 촘촘하게 겹쳐 몸통을 꽉 채우고, 가장자리·끝에서 말라 갈라짐
+        const B = 240;
+        for (let k = 0; k < B; k++) {
+          const o = (k / (B - 1)) * 2 - 1 + (rnd() - 0.5) * 0.02;
+          const edge = Math.abs(o);
+          const top = o < 0;
+          // 시작: 가운데 털은 바로, 바깥 털은 조금 늦게 (뭉툭하고 들쭉날쭉한 왼쪽 끝)
+          const start = Math.pow(edge, 3) * 0.05 + rnd() * 0.025;
+          // 끝: 바깥 털일수록 먼저 끝남, 일부는 길게 뻗어 흩어지는 붓털이 됨
+          const flyaway = rnd() < (top ? 0.22 : 0.12);
+          const end = flyaway ? 0.92 + rnd() * 0.12 : 0.62 + rnd() * 0.3 - edge * 0.2;
+          // 마르기 시작하는 지점 (윗가장자리가 더 거칠게)
+          const dryAt = 0.45 + rnd() * 0.35 - edge * (top ? 0.35 : 0.2);
+          const baseW = (edge > 0.8 ? 0.8 + rnd() * 1.2 : 2.4 + rnd() * 3.0) * lwScale * 0.5;
+          const seed = rnd() * 1000;
+
+          let prev = null, on = true;
+          const steps = 140;
+          for (let i = Math.floor(start * steps); i <= Math.floor(end * steps); i++) {
+            const t = i / steps;
+            const tt = Math.min(1, t);
+            const wob = (noise1(t * 6, seed) - 0.5) * 0.06;
+            // 끝으로 갈수록 털이 바깥으로 살짝 퍼짐
+            const fan = 1 + Math.max(0, t - 0.7) * (flyaway ? 1.4 : 0.6);
+            const y = centerY(tt) + (o + wob) * halfH(tt) * fan;
+            const x = X0 + (X1 - X0) * t;
+
+            // 마른 구간: 종이 결 때문에 끊김
+            if (t > dryAt) {
+              const dryness = Math.min(1, (t - dryAt) * 2.4);
+              on = noise1(t * 14, seed + 5) > 0.2 + dryness * 0.5;
+            } else on = true;
+            // 끝에 가까울수록 털이 가늘어짐
+            const taper = 1 - smooth(end - 0.12, end, t) * 0.8;
+            if (prev && on) {
+              ctx.lineWidth = baseW * taper;
+              ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(x, y); ctx.stroke();
+            }
+            prev = [x, y];
+          }
+        }
+
+        // 2) 왼쪽 시작점: 붓을 눌러 댄 거친 덩어리
+        for (let i = 0; i < 26; i++) {
+          const yy = centerY(0.02) + (rnd() * 2 - 1) * halfH(0.05) * 0.95;
+          const xx = X0 + 4 + rnd() * 16;
+          ctx.beginPath();
+          ctx.ellipse(xx, yy, 6 + rnd() * 9, 3 + rnd() * 4, (rnd() - 0.5) * 0.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 3) 마른 붓 자국: 몸통 안에 가로로 긁힌 빈 결
+        ctx.globalCompositeOperation = 'destination-out';
+        for (let i = 0; i < 70; i++) {
+          const t = 0.18 + Math.pow(rnd(), 0.7) * 0.8;
+          const side = rnd() < 0.65 ? -1 : 1;                         // 윗부분에 더 많이
+          const o = side * (0.35 + rnd() * 0.6);
+          const x = X0 + (X1 - X0) * t;
+          const y = centerY(t) + o * halfH(t);
+          const len = 12 + rnd() * 70 * t;
+          ctx.lineWidth = (0.6 + rnd() * 1.6) * lwScale * 0.6;
+          ctx.globalAlpha = 0.5 + rnd() * 0.5;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + len, y - len * 0.04); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+
+        // 4) 위쪽으로 튀어나온 가는 붓털 몇 가닥
+        for (let i = 0; i < 9; i++) {
+          const t0 = 0.45 + rnd() * 0.4;
+          const x0 = X0 + (X1 - X0) * t0, y0 = centerY(t0) - halfH(t0) * (0.8 + rnd() * 0.2);
+          const len = 40 + rnd() * 90;
+          ctx.lineWidth = (0.5 + rnd() * 0.7) * lwScale * 0.6;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.quadraticCurveTo(x0 + len * 0.5, y0 - 4 - rnd() * 8, x0 + len, y0 - rnd() * 6);
+          ctx.stroke();
+        }
+      }
+
+      draw();
+      let timer;
+      addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(draw, 150); });
+      document.fonts && document.fonts.ready.then(draw);
+    })();
+
+    // 물결 면 경로 만들기 (data-wave="주기,높이,가운데") — 물결선 아래를 바닥까지 채움
+    document.querySelectorAll('path[data-wave]').forEach(p => {
+      const [period, amp, mid] = p.dataset.wave.split(',').map(Number);
+      const bottom = p.ownerSVGElement.viewBox.baseVal.height;
+      let d = '';
+      for (let x = 0; x <= 2400; x += 10) {
+        const y = mid + Math.sin((x / period) * Math.PI * 2) * amp;
+        d += (x ? ' L' : 'M') + x + ' ' + y.toFixed(2);
+      }
+      p.setAttribute('d', d + ` L2400 ${bottom} L0 ${bottom} Z`);
+    });
+  </script>
+
+  <script>
+    (() => {
+      const intro = document.getElementById('intro');
+      const canvas = document.getElementById('space');
+      const ctx = canvas.getContext('2d');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 페이지와 같은 색
+      const INK = '31, 29, 26';
+      const BRONZE = '140, 111, 78';
+      const BG = '#eeeae3';
+
+      const introUi = document.getElementById('introUi');
+      const cue = document.getElementById('introCue');
+      const page = document.querySelector('.wrap');
+
+      // ── 스크롤 설정 ──
+      const SCROLL_LENGTH = 2.2;   // 끝까지 통과하는 데 필요한 스크롤 양 (화면 높이의 배수)
+      const TRAVEL = 2900;         // 스크롤 끝까지 카메라가 이동하는 거리
+
+      // ── 분자 구성 ──
+      const CLUSTERS = 9;         // 분자 덩어리 수
+      const DEPTH_GAP = 260;      // 분자 사이 앞뒤 간격
+
+      let w, h, cx, cy, dpr, focal;
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = canvas.clientWidth; h = canvas.clientHeight;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cx = w / 2; cy = h / 2;
+        focal = Math.min(w, h) * 0.9;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const rand = (a, b) => a + Math.random() * (b - a);
+
+      // 여러 개의 분자를 화면 중심을 둘러싸듯 앞뒤로 배치
+      const clusters = [];
+      for (let c = 0; c < CLUSTERS; c++) {
+        const angle = c * 2.4 + rand(-0.3, 0.3);          // 황금각으로 고르게 흩뿌림
+        const dist = rand(170, 340);
+        const count = Math.round(rand(5, 9));
+        const size = rand(60, 95);
+        const atoms = [];
+        for (let i = 0; i < count; i++) {
+          const th = rand(0, Math.PI * 2), ph = Math.acos(rand(-1, 1)), r = size * rand(0.35, 1);
+          atoms.push({
+            x: r * Math.sin(ph) * Math.cos(th),
+            y: r * Math.sin(ph) * Math.sin(th),
+            z: r * Math.cos(ph),
+            r: rand(2.2, 4.2),
+            accent: Math.random() < 0.2,
+          });
+        }
+        // 분자 안 결합: 각 원자를 가장 가까운 원자 1~2개와 연결
+        const bonds = [];
+        atoms.forEach((a, i) => {
+          const near = atoms
+            .map((b, j) => [Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), j])
+            .filter(([, j]) => j !== i)
+            .sort((p, q) => p[0] - q[0])
+            .slice(0, i % 3 === 0 ? 2 : 1);
+          near.forEach(([, j]) => {
+            if (!bonds.some(([p, q]) => (p === i && q === j) || (p === j && q === i))) bonds.push([i, j]);
+          });
+        });
+        clusters.push({
+          x: Math.cos(angle) * dist,
+          y: Math.sin(angle) * dist,
+          z: 300 + c * DEPTH_GAP,
+          atoms, bonds,
+          spin: rand(0.15, 0.4) * (Math.random() < 0.5 ? -1 : 1),
+          tilt: rand(0, Math.PI),
+        });
+      }
+
+      // 스크롤 진행도: target은 입력값, prog는 부드럽게 따라가는 값 (0 = 처음, 1 = 소개 페이지)
+      let target = 0, prog = 0;
+      let camZ = 0, roll = 0, drift = 0;
+      let active = true;            // 인트로가 화면을 덮고 있는지
+      let last = performance.now();
+      const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+      const range = (v, a, b) => clamp((v - a) / (b - a));
+
+      let roll_ = 0;
+      function project(x, y, z) {
+        const rz = z - camZ;
+        if (rz < 25) return null;
+        const cr = Math.cos(roll_), sr = Math.sin(roll_);
+        const rx = x * cr - y * sr, ry = x * sr + y * cr;
+        const k = focal / rz;
+        // 멀면 옅게, 가까우면 진하게, 아주 가까우면 스쳐 지나가며 옅게
+        const fade = Math.max(0, Math.min(1, 1.3 - rz / 1700)) * Math.min(1, rz / 160);
+        return { x: cx + rx * k, y: cy + ry * k, k, fade };
+      }
+
+      function frame(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const t = now / 1000;
+
+        // 스크롤 값을 부드럽게 따라감
+        prog += (target - prog) * Math.min(1, dt * 5);
+        if (Math.abs(target - prog) < 0.0005) prog = target;
+
+        // 가만히 있어도 아주 천천히 다가가고 돌아감
+        drift = Math.min(260, drift + dt * 12);
+        camZ = drift + Math.pow(prog, 1.3) * TRAVEL;
+        roll += dt * 0.05;
+        const rollNow = roll + prog * 2.2;          // 스크롤할수록 회전하며 들어감
+
+        applyProgress(prog);
+
+        if (prog >= 0.999 && target >= 1) { finish(); }
+        if (!active) { requestAnimationFrame(frame); return; }  // 숨긴 동안엔 그리지 않음
+
+        drawScene(t, rollNow);
+        requestAnimationFrame(frame);
+      }
+
+      // 겹겹이 쌓인 물결 면 (아래쪽 + 위쪽)
+      //  h: 화면 높이 대비 물결 높이, amp: 출렁임 크기, freq: 물결 간격, speed: 흐르는 속도
+      const WAVES_BOTTOM = [
+        { h: 0.15, amp: 11, freq: 0.0042, speed: 0.30, fill: 'rgba(140, 111, 78, 0.10)' },
+        { h: 0.115, amp: 9, freq: 0.0055, speed: -0.42, fill: '#e3ddd2' },
+        { h: 0.08, amp: 7, freq: 0.0068, speed: 0.55, fill: '#d9d1c3' },
+        { h: 0.05, amp: 5, freq: 0.0080, speed: -0.70, fill: '#cec4b2' },
+      ];
+      const WAVES_TOP = [
+        { h: 0.08, amp: 8, freq: 0.0050, speed: -0.32, fill: 'rgba(140, 111, 78, 0.07)' },
+        { h: 0.05, amp: 6, freq: 0.0066, speed: 0.46, fill: '#e6e1d8' },
+      ];
+      function waveLayer(wv, t, fromBottom, rise, swell, offset) {
+        const base = wv.h * h * rise;
+        ctx.fillStyle = wv.fill;
+        ctx.beginPath();
+        ctx.moveTo(-20, fromBottom ? h + 20 : -20);
+        for (let x = -20; x <= w + 20; x += 10) {
+          const s = Math.sin(x * wv.freq + t * wv.speed * 2 + offset) * wv.amp
+                  + Math.sin(x * wv.freq * 2.1 - t * wv.speed * 1.3 + offset) * wv.amp * 0.4;
+          const y = fromBottom ? h - base + s * swell : base + s * swell;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w + 20, fromBottom ? h + 20 : -20);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // layer: 'back' = 분자 뒤, 'front' = 분자 앞 (분자가 물결 사이에 잠긴 듯한 깊이감)
+      function drawWaves(t, layer) {
+        // 스크롤할수록 물결이 차오르고 크게 출렁이며, 페이지가 나타날 때 가라앉음
+        const rise = (1 + Math.pow(prog, 1.4) * 0.8) * (1 - range(prog, 0.7, 1) * 0.6);
+        const swell = 1 + prog * 1.2;
+        if (layer === 'back') {
+          WAVES_TOP.forEach((wv, i) => waveLayer(wv, t, false, rise, swell, i * 1.7));
+          WAVES_BOTTOM.slice(0, 2).forEach((wv, i) => waveLayer(wv, t, true, rise, swell, i * 1.3));
+        } else {
+          WAVES_BOTTOM.slice(2).forEach((wv, i) => waveLayer(wv, t, true, rise, swell, (i + 2) * 1.3));
+        }
+      }
+
+      function drawScene(t, rollNow) {
+        roll_ = rollNow;
+
+        ctx.fillStyle = BG;
+        ctx.fillRect(0, 0, w, h);
+
+        drawWaves(t, 'back');
+
+        // 먼 분자부터 그리기
+        const order = clusters.slice().sort((a, b) => b.z - a.z);
+        let prevAnchor = null;
+        for (const cl of order) {
+          // 물결: 분자 무리 전체가 앞뒤로 출렁임
+          const swell = Math.sin(cl.z * 0.006 - t * 1.1) * 26;
+          cl.waveY = swell;
+          const a = t * cl.spin;
+          const ca = Math.cos(a), sa = Math.sin(a), ct = Math.cos(cl.tilt), st = Math.sin(cl.tilt);
+          const pts = cl.atoms.map(at => {
+            // 분자 자체 회전 (Y축) + 기울기 (X축)
+            const x1 = at.x * ca - at.z * sa, z1 = at.x * sa + at.z * ca;
+            const y1 = at.y * ct - z1 * st, z2 = at.y * st + z1 * ct;
+            return project(cl.x + x1, cl.y + y1 + cl.waveY, cl.z + z2);
+          });
+
+          ctx.lineCap = 'round';
+          for (const [i, j] of cl.bonds) {
+            const p = pts[i], q = pts[j];
+            if (!p || !q) continue;
+            const alpha = Math.min(p.fade, q.fade) * 0.55;
+            if (alpha < 0.01) continue;
+            ctx.strokeStyle = `rgba(${INK}, ${alpha})`;
+            ctx.lineWidth = Math.min(3, 0.7 * (p.k + q.k) / 2);
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+          }
+          cl.atoms.forEach((at, i) => {
+            const p = pts[i];
+            if (!p || p.fade < 0.01) return;
+            const r = Math.min(46, at.r * p.k);
+            if (at.accent) {
+              ctx.fillStyle = `rgba(${BRONZE}, ${p.fade})`;
+              ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.15, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = `rgba(${BRONZE}, ${p.fade * 0.4})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.3, 0, Math.PI * 2); ctx.stroke();
+            } else {
+              ctx.fillStyle = `rgba(${INK}, ${p.fade * 0.88})`;
+              ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+            }
+          });
+
+          // 이웃한 분자끼리 가는 점선으로 연결 → 하나의 네트워크
+          const anchor = pts.find(Boolean);
+          if (anchor && prevAnchor) {
+            const alpha = Math.min(anchor.fade, prevAnchor.fade) * 0.22;
+            if (alpha > 0.01) {
+              ctx.setLineDash([2, 6]);
+              ctx.strokeStyle = `rgba(${INK}, ${alpha})`;
+              ctx.lineWidth = 0.8;
+              ctx.beginPath(); ctx.moveTo(prevAnchor.x, prevAnchor.y); ctx.lineTo(anchor.x, anchor.y); ctx.stroke();
+              ctx.setLineDash([]);
+            }
+          }
+          prevAnchor = anchor || prevAnchor;
+        }
+
+        drawWaves(t, 'front');
+      }
+
+      // 진행도에 맞춰 환영 문구·인트로·소개 페이지를 함께 바꿈
+      function applyProgress(p) {
+        // 환영 문구: 앞으로 다가오며 사라짐
+        const a = range(p, 0, 0.3);
+        introUi.style.opacity = 1 - a;
+        introUi.style.transform = `scale(${1 + a * 0.35})`;
+        cue.style.visibility = p > 0.02 ? 'hidden' : 'visible';
+
+        // 인트로 → 소개 페이지 교차 전환 (마지막 40% 구간)
+        const b = range(p, 0.6, 1);
+        intro.style.opacity = 1 - b;
+        if (active) {
+          page.style.opacity = b;
+          page.style.transform = `scale(${0.9 + b * 0.1})`;
+          page.style.filter = b < 1 ? `blur(${(1 - b) * 8}px)` : '';
+        }
+        if (p > 0.6) document.body.classList.add('revealed');   // 소개 페이지 등장 애니메이션 시작
+      }
+
+      function finish() {
+        if (!active) return;
+        active = false;
+        intro.classList.add('done');
+        document.body.classList.remove('intro');     // 페이지 스크롤 가능
+        page.style.cssText = '';
+      }
+      function reopen() {                            // 맨 위에서 위로 스크롤하면 인트로로 돌아감
+        if (active) return;
+        active = true;
+        target = prog = 0.999;
+        intro.classList.remove('done');
+        document.body.classList.add('intro');
+      }
+
+      // ── 입력: 휠·터치·키보드로 진행도를 움직임 ──
+      const step = px => { target = clamp(target + px / (innerHeight * SCROLL_LENGTH)); };
+
+      addEventListener('wheel', e => {
+        if (active) { e.preventDefault(); step(e.deltaY * (e.deltaMode === 1 ? 32 : 1)); return; }
+        if (scrollY <= 0 && e.deltaY < 0) { e.preventDefault(); reopen(); step(e.deltaY); }
+      }, { passive: false });
+
+      let touchY = null;
+      addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, { passive: true });
+      addEventListener('touchmove', e => {
+        if (touchY === null) return;
+        const dy = touchY - e.touches[0].clientY;
+        touchY = e.touches[0].clientY;
+        if (active) { e.preventDefault(); step(dy * 1.6); return; }
+        if (scrollY <= 0 && dy < 0) { e.preventDefault(); reopen(); step(dy * 1.6); }
+      }, { passive: false });
+
+      addEventListener('keydown', e => {
+        const down = ['ArrowDown', 'PageDown', ' ', 'Spacebar'].includes(e.key);
+        const up = ['ArrowUp', 'PageUp'].includes(e.key);
+        if (active && (down || up)) { e.preventDefault(); step((down ? 1 : -1) * innerHeight * 0.4); }
+        else if (!active && up && scrollY <= 0) { e.preventDefault(); reopen(); step(-innerHeight * 0.4); }
+      });
+
+      // 스크롤 안내를 누르면 끝까지 자동으로 들어감
+      cue.addEventListener('click', () => { target = 1; });
+
+      if (reduceMotion) { target = prog = 0; }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

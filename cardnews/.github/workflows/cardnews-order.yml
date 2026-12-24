@@ -1,0 +1,133 @@
+name: 카드뉴스 주문 처리
+
+# 주문 양식으로 이슈를 만들면 라벨이 붙으면서 한 번 실행된다.
+# 라벨을 뗐다가 다시 붙이면 다시 제작한다.
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+concurrency:
+  group: cardnews-${{ github.event.issue.number }}-${{ github.event.label.name }}
+
+env:
+  ISSUE_NUMBER: ${{ github.event.issue.number }}
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  accept:
+    if: github.event.label.name == 'cardnews-order'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: 접수 댓글
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" \
+            --body "주문을 접수했습니다. 완성되면 이 이슈에 댓글로 알려드립니다. [진행 상황]($RUN_URL)"
+
+  # 웹 자료를 읽는 작업이므로 쓰기 권한을 주지 않는다. 게시는 deliver가 맡는다.
+  produce:
+    needs: accept
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: read
+    env:
+      # Action은 Claude의 첫 응답이 끝나면 세션을 닫는다. 서브에이전트가
+      # 백그라운드로 돌면 조사 도중에 끊기므로 끝날 때까지 기다리게 한다.
+      CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1"
+    steps:
+      - name: Claude 인증 정보 확인
+        env:
+          HAS_AUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          if [ "$HAS_AUTH" != "true" ]; then
+            echo "::error::저장소 시크릿에 CLAUDE_CODE_OAUTH_TOKEN 또는 ANTHROPIC_API_KEY를 등록하세요. README의 설정 방법을 참고하세요."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: 주문서 만들기
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: node .github/scripts/parse-order.mjs
+
+      - name: 카드뉴스 제작
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          prompt: "/cardnews --order output/issue-${{ github.event.issue.number }}/order.json"
+          claude_args: |
+            --permission-mode acceptEdits
+            --max-turns 150
+            --allowedTools "Skill,Agent,WebSearch,WebFetch,Read,Glob,Grep,Write,Edit,Bash(node .claude/skills/cardnews/scripts/render.mjs:*)"
+
+      - name: 결과 검사
+        run: node .github/scripts/deliver.mjs check "output/issue-$ISSUE_NUMBER"
+
+      - name: 결과 보관
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cardnews-issue-${{ github.event.issue.number }}
+          path: output/issue-${{ github.event.issue.number }}
+          if-no-files-found: ignore
+
+  deliver:
+    needs: produce
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: cardnews-issue-${{ github.event.issue.number }}
+          path: output/issue-${{ github.event.issue.number }}
+      - name: 결과 다시 검사
+        run: node .github/scripts/deliver.mjs check "output/issue-$ISSUE_NUMBER"
+      - name: 결과 브랜치에 저장하고 댓글 달기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dir="output/issue-$ISSUE_NUMBER"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "cardnews/issue-$ISSUE_NUMBER"
+          git add -f "$dir"
+          git commit -m "카드뉴스 제작: 이슈 #$ISSUE_NUMBER"
+          git push --force origin "cardnews/issue-$ISSUE_NUMBER"
+          node .github/scripts/deliver.mjs comment "$dir" "$(git rev-parse HEAD)" > "$RUNNER_TEMP/comment.md"
+          gh issue comment "$ISSUE_NUMBER" --body-file "$RUNNER_TEMP/comment.md"
+
+  report-failure:
+    needs: [accept, produce, deliver]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: 실패 댓글
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" \
+            --body "카드뉴스를 완성하지 못했습니다. [실행 기록]($RUN_URL)에서 원인을 확인한 뒤 \`cardnews-order\` 라벨을 뗐다가 다시 붙이면 재시도합니다."

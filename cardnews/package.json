@@ -1,0 +1,12 @@
+{
+  "name": "cardnews",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sample": "node .claude/skills/cardnews/scripts/render.mjs examples/order-guide --draft"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.1",
+    "pretendard": "^1.3.9"
+  }
+}
