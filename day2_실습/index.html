@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>공부일지</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <h1>📘 공부일지</h1>
+    <div class="date-nav">
+      <button id="prevDay" class="btn ghost" title="이전 날">◀</button>
+      <input type="date" id="datePicker" />
+      <button id="nextDay" class="btn ghost" title="다음 날">▶</button>
+      <button id="todayBtn" class="btn ghost">오늘</button>
+      <button id="exportBtn" class="btn primary" title="선택한 날짜의 공부일지를 Markdown 파일로 저장">⬇ .md 내보내기</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- 뽀모도로 타이머 -->
+    <section class="card timer-card">
+      <div class="card-head">
+        <h2>⏱ 뽀모도로</h2>
+        <button id="settingsToggle" class="btn ghost small">⚙ 설정</button>
+      </div>
+
+      <div class="mode-tabs">
+        <button class="mode-tab" data-mode="focus">집중</button>
+        <button class="mode-tab" data-mode="short">짧은 휴식</button>
+        <button class="mode-tab" data-mode="long">긴 휴식</button>
+      </div>
+
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 200 200">
+          <circle class="ring-bg" cx="100" cy="100" r="90" />
+          <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="90" />
+        </svg>
+        <div class="ring-text">
+          <div id="timeDisplay" class="time">25:00</div>
+          <div id="modeLabel" class="mode-label">집중</div>
+        </div>
+      </div>
+
+      <div class="timer-controls">
+        <button id="startBtn" class="btn primary">시작</button>
+        <button id="resetBtn" class="btn">리셋</button>
+        <button id="skipBtn" class="btn">건너뛰기</button>
+      </div>
+
+      <div id="settingsPanel" class="settings hidden">
+        <label>집중 (분) <input type="number" id="setFocus" min="1" max="180" /></label>
+        <label>짧은 휴식 (분) <input type="number" id="setShort" min="1" max="60" /></label>
+        <label>긴 휴식 (분) <input type="number" id="setLong" min="1" max="90" /></label>
+        <label>긴 휴식 주기 (회) <input type="number" id="setLongEvery" min="1" max="12" /></label>
+        <label class="check"><input type="checkbox" id="setSound" /> 알림음</label>
+        <label class="check"><input type="checkbox" id="setNotify" /> 브라우저 알림</label>
+      </div>
+
+      <div class="study-stats">
+        <div class="stat">
+          <span class="stat-label">순 공부시간</span>
+          <span id="studyTime" class="stat-value">0분</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">완료한 뽀모도로</span>
+          <span id="pomoCount" class="stat-value">0</span>
+        </div>
+      </div>
+      <p id="studyDateNote" class="note"></p>
+    </section>
+
+    <!-- 할 일 -->
+    <section class="card">
+      <div class="card-head">
+        <h2>✅ 할 일</h2>
+        <span id="todoProgress" class="badge">0 / 0</span>
+      </div>
+      <div class="progress"><div id="todoBar" class="progress-bar"></div></div>
+      <form id="todoForm" class="todo-form">
+        <input type="text" id="todoInput" placeholder="오늘 해야 할 공부를 입력하세요" autocomplete="off" />
+        <button type="submit" class="btn primary">추가</button>
+      </form>
+      <ul id="todoList" class="todo-list"></ul>
+      <p id="todoEmpty" class="empty">아직 할 일이 없어요.</p>
+    </section>
+
+    <!-- 하루 리뷰 -->
+    <section class="card">
+      <div class="card-head">
+        <h2>📝 하루 리뷰</h2>
+        <span id="saveState" class="save-state"></span>
+      </div>
+      <div class="rating">
+        <span class="rating-label">오늘 만족도</span>
+        <div id="stars" class="stars">
+          <button data-v="1">★</button><button data-v="2">★</button><button data-v="3">★</button><button data-v="4">★</button><button data-v="5">★</button>
+        </div>
+      </div>
+      <label class="field">잘한 점 / 배운 것
+        <textarea id="reviewGood" rows="3" placeholder="오늘 공부하며 잘한 점, 새로 배운 내용"></textarea>
+      </label>
+      <label class="field">아쉬운 점
+        <textarea id="reviewBad" rows="3" placeholder="부족했던 부분, 방해 요소"></textarea>
+      </label>
+      <label class="field">내일 계획
+        <textarea id="reviewNext" rows="3" placeholder="내일 이어서 할 것"></textarea>
+      </label>
+    </section>
+
+    <!-- 주간 차트 -->
+    <section class="card">
+      <div class="card-head">
+        <h2>📊 최근 7일 공부시간</h2>
+      </div>
+      <div class="week-summary">
+        <div>합계 <strong id="weekTotal">0분</strong></div>
+        <div>하루 평균 <strong id="weekAvg">0분</strong></div>
+      </div>
+      <div id="chart" class="chart"></div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

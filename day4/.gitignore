@@ -1,0 +1,7 @@
+.env
+*.pdf
+node_modules/
+__pycache__/
+.playwright-mcp/
+*.log
+champion-patch/cache/

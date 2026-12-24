@@ -1,0 +1,17 @@
+# 환경 변수 / 비밀 정보
+.env
+.env.*
+!.env.example
+
+# Claude Code 로컬 설정
+.claude/settings.local.json
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 에디터
+.vscode/
+.idea/
+*.swp

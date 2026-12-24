@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>회사 규정 챗봇</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+      background: #f5f6f8;
+      color: #1f2328;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #fff;
+      border-bottom: 1px solid #e3e5e8;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    header h1 { font-size: 18px; margin: 0; }
+    .user { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #57606a; }
+    button {
+      padding: 9px 16px;
+      border: 0;
+      border-radius: 6px;
+      background: #2563eb;
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    button:disabled { background: #9ca3af; cursor: default; }
+    button.secondary { background: #e5e7eb; color: #1f2328; }
+    button.secondary:hover { background: #d1d5db; }
+    input, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #ccd0d5;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 14px;
+    }
+    input:focus, textarea:focus { outline: 2px solid #3b82f6; border-color: transparent; }
+
+    /* 로그인 */
+    .login {
+      max-width: 380px;
+      margin: 80px auto;
+      background: #fff;
+      border: 1px solid #e3e5e8;
+      border-radius: 10px;
+      padding: 24px;
+    }
+    .login h2 { margin-top: 0; }
+    .login label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
+    .login button { width: 100%; margin-top: 18px; }
+    .hint { font-size: 12px; color: #8b949e; margin-top: 14px; line-height: 1.6; }
+    .error { color: #cf222e; font-size: 13px; margin-top: 12px; min-height: 18px; }
+
+    /* 채팅 */
+    #chatView { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 16px;
+    }
+    .inner { max-width: 760px; margin: 0 auto; }
+    .msg { display: flex; margin-bottom: 14px; }
+    .msg.user { justify-content: flex-end; }
+    .bubble {
+      max-width: 80%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      line-height: 1.6;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg.user .bubble { background: #2563eb; color: #fff; border-bottom-right-radius: 4px; }
+    .msg.bot .bubble { background: #fff; border: 1px solid #e3e5e8; border-bottom-left-radius: 4px; }
+    .msg.bot.err .bubble { border-color: #f5c2c7; background: #fff5f5; color: #cf222e; }
+    .sources { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .src {
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      white-space: nowrap;
+    }
+    .typing { color: #8b949e; font-style: italic; }
+    .welcome { text-align: center; color: #57606a; font-size: 14px; margin-top: 40px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+    .chips button { background: #fff; color: #1f2328; border: 1px solid #d0d7de; font-weight: 500; }
+    .chips button:hover { background: #f3f4f6; }
+
+    form.composer {
+      border-top: 1px solid #e3e5e8;
+      background: #fff;
+      padding: 14px 16px;
+      flex-shrink: 0;
+    }
+    form.composer .inner { display: flex; gap: 8px; align-items: flex-end; }
+    form.composer textarea { resize: none; height: 44px; max-height: 140px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>회사 규정 챗봇</h1>
+    <div class="user" id="userBox" hidden>
+      <span id="userEmail"></span>
+      <button class="secondary" id="logoutBtn">로그아웃</button>
+    </div>
+  </header>
+
+  <!-- 로그인 -->
+  <section id="loginView" class="login" hidden>
+    <h2>로그인</h2>
+    <form id="loginForm">
+      <label for="email">이메일</label>
+      <input id="email" type="email" autocomplete="username" required />
+      <label for="password">비밀번호</label>
+      <input id="password" type="password" autocomplete="current-password" required />
+      <button type="submit" id="loginBtn">로그인</button>
+    </form>
+    <div class="error" id="loginMsg"></div>
+  </section>
+
+  <!-- 채팅 -->
+  <section id="chatView" hidden>
+    <div id="messages">
+      <div class="inner" id="thread">
+        <div class="welcome" id="welcome">
+          회사 규정에 대해 물어보세요. 내게 열람 권한이 있는 규정을 근거로 답합니다.
+          <div class="chips">
+            <button type="button">연차휴가는 며칠이야?</button>
+            <button type="button">비밀번호는 얼마나 자주 바꿔야 해?</button>
+            <button type="button">출장 보고서는 언제까지 내?</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <form class="composer" id="composer">
+      <div class="inner">
+        <textarea id="question" placeholder="질문을 입력하세요 (Enter 전송, Shift+Enter 줄바꿈)"></textarea>
+        <button type="submit" id="sendBtn">전송</button>
+      </div>
+    </form>
+  </section>
+
+  <script>
+    const SUPABASE_URL = "https://jjxbpmgqbpcspjcbgekk.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_T6A8g7-sM15z1HE3m6cdmg_JdDaE0-6";
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const $ = (id) => document.getElementById(id);
+
+    let history = []; // [{role: "user"|"assistant", text}]
+
+    // ---------- 화면 전환 ----------
+    function render(session) {
+      const loggedIn = !!session;
+      $("loginView").hidden = loggedIn;
+      $("chatView").hidden = !loggedIn;
+      $("userBox").hidden = !loggedIn;
+      if (loggedIn) {
+        $("userEmail").textContent = session.user.email;
+        $("question").focus();
+      } else {
+        history = [];
+        $("thread").querySelectorAll(".msg").forEach((m) => m.remove());
+        $("welcome").hidden = false;
+      }
+    }
+
+    db.auth.onAuthStateChange((_e, session) => setTimeout(() => render(session), 0));
+
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("loginBtn").disabled = true;
+      $("loginMsg").textContent = "";
+      const { error } = await db.auth.signInWithPassword({
+        email: $("email").value.trim(),
+        password: $("password").value,
+      });
+      $("loginBtn").disabled = false;
+      if (error) $("loginMsg").textContent = "로그인 실패: " + error.message;
+    });
+
+    $("logoutBtn").addEventListener("click", () => db.auth.signOut());
+
+    // ---------- 메시지 ----------
+    function addMessage(role, text, opts = {}) {
+      $("welcome").hidden = true;
+      const wrap = document.createElement("div");
+      wrap.className = "msg " + role + (opts.error ? " err" : "");
+      const bubble = document.createElement("div");
+      bubble.className = "bubble" + (opts.typing ? " typing" : "");
+      bubble.textContent = text;
+      wrap.appendChild(bubble);
+
+      if (opts.sources && opts.sources.length) {
+        const s = document.createElement("div");
+        s.className = "sources";
+        opts.sources.forEach((src) => {
+          const tag = document.createElement("span");
+          tag.className = "src";
+          tag.textContent = `${src.category} · ${src.title}`;
+          tag.title = `유사도 ${src.similarity}`;
+          s.appendChild(tag);
+        });
+        bubble.appendChild(s);
+      }
+
+      $("thread").appendChild(wrap);
+      $("messages").scrollTop = $("messages").scrollHeight;
+      return wrap;
+    }
+
+    async function ask(question) {
+      question = question.trim();
+      if (!question) return;
+      $("question").value = "";
+      $("sendBtn").disabled = true;
+
+      addMessage("user", question);
+      const pending = addMessage("bot", "답변을 찾는 중…", { typing: true });
+
+      const { data, error } = await db.functions.invoke("regulation-chat", {
+        body: { question, history },
+      });
+      pending.remove();
+      $("sendBtn").disabled = false;
+
+      if (error || data?.error) {
+        let msg = data?.error || error.message;
+        try { msg = (await error.context.json()).error || msg; } catch {}
+        addMessage("bot", "오류: " + msg, { error: true });
+        return;
+      }
+
+      addMessage("bot", data.answer, { sources: data.sources });
+      history.push({ role: "user", text: question }, { role: "assistant", text: data.answer });
+      $("question").focus();
+    }
+
+    $("composer").addEventListener("submit", (e) => {
+      e.preventDefault();
+      ask($("question").value);
+    });
+
+    $("question").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        ask($("question").value);
+      }
+    });
+
+    document.querySelectorAll(".chips button").forEach((b) =>
+      b.addEventListener("click", () => ask(b.textContent))
+    );
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# 이 PC에서만 연다. 웹 배포에는 deploy/.streamlit/config.toml을 함께 쓴다.
+[server]
+address = "localhost"
+# 다른 웹사이트가 자기 도메인을 이 PC로 돌려 연결하는 것을 막는다.
+allowedHosts = ["localhost", "127.0.0.1"]
+# 처음 실행할 때 터미널에서 이메일을 묻고 기다리지 않게 한다.
+showEmailPrompt = false
+
+[browser]
+gatherUsageStats = false
+
+# 오류 내용에 접속 정보가 섞일 수 있어 화면에는 표시하지 않는다.
+[client]
+showErrorDetails = "none"
+toolbarMode = "minimal"
+
+# 그래프 색을 밝은 배경에 맞췄다.
+[theme]
+base = "light"

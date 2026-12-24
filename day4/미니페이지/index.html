@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>이번 주 공지 모음</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>이번 주 공지 모음</h1>
+    <p class="sub">실습용 가상 공지입니다</p>
+  </header>
+
+  <main>
+    <div class="filters">
+      <button data-cat="전체">전체</button>
+      <button data-cat="장학">장학</button>
+      <button data-cat="취업">취업</button>
+    </div>
+
+    <ul id="notice-list">
+      <li class="card" data-cat="장학">
+        <span class="tag">장학</span>
+        <a href="#">2027학년도 1학기 교내 장학금 신청 안내</a>
+        <span class="date">2026-12-14</span>
+      </li>
+      <li class="card" data-cat="취업">
+        <span class="tag">취업</span>
+        <a href="#">겨울방학 현장실습 참여 학생 모집</a>
+        <span class="date">2026-12-15</span>
+      </li>
+      <li class="card" data-cat="수업">
+        <span class="tag">수업</span>
+        <a href="#">수강 정정 기간 마감 안내</a>
+        <span class="date">2026-12-16</span>
+      </li>
+      <li class="card" data-cat="취업">
+        <span class="tag">취업</span>
+        <a href="#">취업 캠프 참가 신청 안내</a>
+        <span class="date">2026-12-17</span>
+      </li>
+    </ul>
+    <p id="count">공지 4건</p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

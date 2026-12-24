@@ -1,0 +1,30 @@
+[project]
+name = "pitstop"
+version = "0.1.0"
+description = "F1 그랑프리 리뷰"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "altair>=6.4.0",
+    "httpx>=0.29.0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "psycopg[binary]>=3.3.10",
+    "python-dotenv>=1.2.4",
+    "streamlit>=1.69.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+addopts = "-m 'not db'"
+markers = [
+    "db: 실제 Supabase에 연결한다. uv run pytest -m db로 실행",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

@@ -1,0 +1,41 @@
+body {
+  margin: 0;
+  font-family: sans-serif;
+  color: #1E2235;
+  background: #ffffff;
+}
+
+header {
+  background: #1E2235;
+  color: white;
+  padding: 24px;
+}
+
+.sub {
+  color: #C9CDDA;
+  margin: 4px 0 0;
+}
+
+main {
+  padding: 24px;
+}
+
+.card {
+  list-style: none;
+  border: 1px solid #DDE0E8;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+.tag {
+  background: #E2603F;
+  color: white;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+.date {
+  color: #888888;
+  font-size: 13px;
+}

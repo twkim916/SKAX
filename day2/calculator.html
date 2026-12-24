@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공학용 계산기</title>
+<meta name="claude:search" content="A working scientific calculator drawn as a dark handheld device with a green LCD, solar strip, SHIFT and ALPHA keys and a round cursor pad. Type expressions with trig, hyperbolic, log, powers, roots, factorial, permutations and combinations, switch degrees, radians and grads, toggle fractions and decimals, and store values in variable memories. Works with the mouse or keyboard and keeps a clickable history beside it, like a classic school fx-style calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ebe7df,#141517);--ink:light-dark(#1c1c1e,#ecebe7);--mut:light-dark(#625e58,#a3a19c);--line:light-dark(#d5d0c6,#2d2f33);--card:light-dark(#f7f5f0,#1d1e21);--acc:#e8622a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:0 auto;padding:32px 16px 56px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px 48px;align-items:start}
+header{grid-column:1/-1}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800}
+header p{margin:0;color:var(--mut);max-width:62ch}
+@media(max-width:780px){main{grid-template-columns:minmax(0,1fr)}.calc{margin:0 auto}}
+
+/* calculator body */
+.calc{width:100%;max-width:400px;background:linear-gradient(180deg,#464950,#2b2d32 26%,#232529);border-radius:26px 26px 46px 46px;padding:18px 14px 26px;box-shadow:0 34px 60px -24px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -4px 0 rgba(0,0,0,.45)}
+.top{display:flex;justify-content:space-between;align-items:center;margin:0 6px 12px}
+.brand{color:#dcdde0;font-weight:800;font-size:16px;line-height:1.1}
+.brand small{display:block;font-weight:500;font-size:12px;color:#9a9da3}
+.solar{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;width:116px;height:30px;padding:3px;background:#141517;border-radius:4px;box-shadow:inset 0 1px 2px #000}
+.solar i{background:linear-gradient(160deg,#5a463c,#2a1f1b);border-radius:1px}
+.bezel{background:#161719;border-radius:12px;padding:12px;box-shadow:inset 0 2px 6px rgba(0,0,0,.7)}
+.lcd{background:linear-gradient(180deg,#d1dabf,#bac5a5);border-radius:4px;color:#1a2115;padding:6px 10px 8px;height:124px;display:grid;grid-template-rows:auto auto 1fr;font-family:"Share Tech Mono",ui-monospace,monospace;box-shadow:inset 0 2px 5px rgba(0,0,0,.3)}
+.ind{display:flex;gap:10px;font-size:13px;line-height:1}
+.ind span{opacity:.1}.ind span.on{opacity:1}
+.in{position:relative;font-size:22px;white-space:nowrap;overflow:hidden;line-height:1.55;padding-top:3px}
+.out{text-align:right;font-size:36px;line-height:1.1;white-space:nowrap;overflow:hidden;align-self:end}
+.lcd sup{font-size:.58em;vertical-align:.7em;line-height:0}
+.out .x{font-size:.8em}
+.cur{display:inline-block;width:2px;height:1.05em;background:currentColor;vertical-align:-.17em;margin:0 -1px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.err{font-size:26px;text-align:left}
+.err small{display:block;font-size:14px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.6em;line-height:1.08;text-align:center}
+.fr i{font-style:normal;padding:0 3px}.fr i:first-child{border-bottom:2px solid currentColor}
+
+/* keys */
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.65fr) repeat(2,minmax(0,1fr));gap:6px;align-items:end;margin:16px 0 8px}
+.pad{position:relative;aspect-ratio:1;width:100%;max-width:110px;justify-self:center;border-radius:50%;background:radial-gradient(circle at 50% 38%,#43464c,#1c1d20 72%);box-shadow:0 3px 0 #0c0d0e,inset 0 1px 0 rgba(255,255,255,.12)}
+.pad::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#222327;box-shadow:inset 0 1px 3px #000}
+.pad button{position:absolute;width:44px;height:44px;background:none;border:0;color:#d4d6d9;font-size:13px;border-radius:50%;cursor:pointer;z-index:1}
+.pad button:active{color:#f0c14b}
+.pad .pu{top:-2px;left:50%;translate:-50% 0}.pad .pd{bottom:-2px;left:50%;translate:-50% 0}
+.pad .pl{left:-2px;top:50%;translate:0 -50%}.pad .pr{right:-2px;top:50%;translate:0 -50%}
+.fn{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px 6px}
+.num{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 8px;margin-top:14px}
+.kw{display:flex;flex-direction:column}
+.lab{display:flex;gap:2px;height:18px;font-size:12px;line-height:18px;padding:0 1px;white-space:nowrap}
+.lab .s{color:#f0c14b}.lab .a{color:#ff7c6d;margin-left:auto}
+.lab sup{font-size:.75em;line-height:0}
+.k{font:600 15px/1 Archivo,sans-serif;height:40px;width:100%;padding:0;border:0;border-radius:9px 9px 15px 15px;background:linear-gradient(#383a40,#212225);color:#f3f3f3;box-shadow:0 3px 0 #0a0a0b,inset 0 1px 0 rgba(255,255,255,.14);cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.k sup{font-size:.68em;line-height:0}
+.k:active,.k.hit{translate:0 2px;box-shadow:0 1px 0 #0a0a0b,inset 0 1px 0 rgba(255,255,255,.1)}
+.k.n{height:50px;font-size:21px;background:linear-gradient(#f4f3ef,#d8d6d0);color:#1a1a1a;box-shadow:0 3px 0 #85837e,inset 0 1px 0 #fff;border-radius:10px 10px 15px 15px}
+.k.n:active,.k.n.hit{box-shadow:0 1px 0 #85837e}
+.k.sm{font-size:16px}
+.k.o{background:linear-gradient(#f2814a,#d6561c);color:#fff;box-shadow:0 3px 0 #83320f}
+.k.o:active,.k.o.hit{box-shadow:0 1px 0 #83320f}
+.k.sh{background:linear-gradient(#f4ca5c,#d6a52b);color:#2a2104;box-shadow:0 3px 0 #79590e}
+.k.al{background:linear-gradient(#ef6d60,#cc4235);color:#fff;box-shadow:0 3px 0 #741c15}
+.k:focus-visible,.pad button:focus-visible,.side button:focus-visible{outline:2px solid #6cb6ff;outline-offset:2px}
+
+/* side */
+.side{display:grid;gap:28px}
+.side h2{font-size:22px;line-height:1.1;margin:0 0 12px}
+.hh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.lnk{background:none;border:0;color:var(--acc);font:600 15px Archivo,sans-serif;cursor:pointer;min-height:44px;padding:0 4px}
+#hist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-height:330px;overflow-y:auto}
+#hist li{border-bottom:1px solid var(--line)}
+#hist button{display:flex;justify-content:space-between;align-items:baseline;gap:16px;width:100%;min-height:48px;padding:8px 6px;background:none;border:0;color:inherit;font:17px "Share Tech Mono",monospace;cursor:pointer;text-align:left}
+#hist button:hover,#hist button.sel{background:var(--card)}
+#hist button span{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hist b{font-weight:400;font-size:20px;white-space:nowrap}
+#hist sup{font-size:.6em}
+#hist .fr{font-size:.75em}
+#hist .empty{color:var(--mut);padding:12px 6px}
+.note{font-size:14px;color:var(--mut);margin:8px 0 0}
+.tips{margin:0;padding-left:20px;display:grid;gap:8px}
+.tips b{font-weight:700}
+.tag{padding:1px 7px;border-radius:5px;font-size:14px}
+.tag.y{background:#f0c14b;color:#2a2104}.tag.r{background:#de5446;color:#fff}
+.kb{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;font-size:15px}
+.kb div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+kbd{font:14px "Share Tech Mono",monospace;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+@media(prefers-reduced-motion:reduce){.cur{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>공학용 계산기</h1>
+<p>삼각·쌍곡·로그 함수, 거듭제곱과 거듭제곱근, 순열·조합, 분수⇔소수 변환, 변수 메모리를 갖춘 공학용 계산기입니다. 마우스나 키보드로 쓸 수 있습니다.</p>
+</header>
+
+<div class="calc" id="calc">
+ <div class="top"><div class="brand">SX-26<small>SCIENTIFIC</small></div><div class="solar"><i></i><i></i><i></i><i></i></div></div>
+ <div class="bezel"><div class="lcd">
+  <div class="ind" id="ind"><span data-i="S">S</span><span data-i="A">A</span><span data-i="M">M</span><span data-i="STO">STO</span><span data-i="RCL">RCL</span><span data-i="hyp">hyp</span><span data-i="D">D</span><span data-i="R">R</span><span data-i="G">G</span></div>
+  <div class="in" id="in"></div>
+  <div class="out" id="out">0</div>
+ </div></div>
+ <div class="ctl" id="ctl"></div>
+ <div class="fn" id="fn"></div>
+ <div class="num" id="num"></div>
+</div>
+
+<aside class="side">
+ <section>
+  <div class="hh"><h2>계산 기록</h2><button class="lnk" id="clrh" type="button">기록 지우기</button></div>
+  <ol id="hist"></ol>
+  <p class="note" id="exn">처음 보이는 기록은 예시 계산입니다. 항목을 누르면 화면으로 불러옵니다.</p>
+ </section>
+ <section>
+  <h2>사용법</h2>
+  <ul class="tips">
+   <li><span class="tag y">SHIFT</span> 다음에 키를 누르면 키 위의 노란 기능이, <span class="tag r">ALPHA</span> 다음에는 빨간 변수(A–F, X, Y, M)나 e가 입력됩니다.</li>
+   <li><b>SHIFT → RCL</b>(STO) 다음 변수 키로 결과를 저장하고, <b>RCL</b> 다음 변수 키로 불러옵니다. <b>M+</b>는 독립 메모리에 더합니다.</li>
+   <li><b>MODE</b>로 각도 단위를 D(도)·R(라디안)·G(그레이드)로 바꾸고, <b>S⇔D</b>로 분수와 소수를, <b>ENG</b>로 공학 표기를 전환합니다.</li>
+   <li>결과 화면에서 ▲▼로 이전 계산을 다시 보고, ◀▶로 식을 고칩니다. 오류가 나면 ◀▶로 오류 위치로 이동합니다.</li>
+  </ul>
+ </section>
+ <section>
+  <h2>키보드</h2>
+  <div class="kb" id="kb"></div>
+ </section>
+</aside>
+</main>
+
+<script>
+{
+const VARS=['A','B','C','D','E','F','X','Y','M'];
+const st={t:[],c:0,sh:0,al:0,hy:0,sto:0,rcl:0,drg:0,ans:0,v:Object.fromEntries(VARS.map(k=>[k,0])),res:0,done:0,shown:null,frac:0,eng:null,err:null,hist:[],hi:-1};
+
+const SUP=s=>`<sup>${s}</sup>`;
+const DISP={'-':'−','neg':'-','x2':SUP(2),'x3':SUP(3),'inv':SUP('−1'),'EXP':'ᴇ',
+ 'asin(':'sin'+SUP('−1')+'(','acos(':'cos'+SUP('−1')+'(','atan(':'tan'+SUP('−1')+'(',
+ 'asinh(':'sinh'+SUP('−1')+'(','acosh(':'cosh'+SUP('−1')+'(','atanh(':'tanh'+SUP('−1')+'(',
+ 'xrt(':SUP('x')+'√('};
+const d=t=>DISP[t]??t;
+
+/* math */
+const MathErr=()=>{throw{type:'Math'}};
+const K=()=>[Math.PI/180,1,Math.PI/200][st.drg];
+const R=x=>x*K(), IR=x=>x/K();
+const z=x=>Math.abs(x)<1e-12?0:x;
+const dom=(ok,f)=>x=>{if(!ok(x))MathErr();return f(x)};
+const FN={
+ 'sin(':x=>z(Math.sin(R(x))),
+ 'cos(':x=>z(Math.cos(R(x))),
+ 'tan(':x=>{if(!z(Math.cos(R(x))))MathErr();return z(Math.tan(R(x)))},
+ 'asin(':dom(x=>Math.abs(x)<=1,x=>IR(Math.asin(x))),
+ 'acos(':dom(x=>Math.abs(x)<=1,x=>IR(Math.acos(x))),
+ 'atan(':x=>IR(Math.atan(x)),
+ 'sinh(':Math.sinh,'cosh(':Math.cosh,'tanh(':Math.tanh,'asinh(':Math.asinh,
+ 'acosh(':dom(x=>x>=1,Math.acosh),'atanh(':dom(x=>Math.abs(x)<1,Math.atanh),
+ 'log(':dom(x=>x>0,Math.log10),'ln(':dom(x=>x>0,Math.log),
+ '10^(':x=>10**x,'e^(':Math.exp,'√(':dom(x=>x>=0,Math.sqrt),'∛(':Math.cbrt,'Abs(':Math.abs
+};
+function power(a,b){
+ if(a===0&&b<0)MathErr();
+ if(a<0&&!Number.isInteger(b)){const q=1/b,n=Math.round(q);if(Math.abs(q-n)<1e-9&&n%2!==0)return -((-a)**b);MathErr()}
+ return a**b;
+}
+function root(n,x){
+ if(n===0)MathErr();
+ if(x<0){if(Number.isInteger(n)&&Math.abs(n)%2===1)return -((-x)**(1/n));MathErr()}
+ return x**(1/n);
+}
+function fact(n){if(n<0||!Number.isInteger(n)||n>69)MathErr();let r=1;for(let k=2;k<=n;k++)r*=k;return r}
+function perm(n,r,o){
+ if(!Number.isInteger(n)||!Number.isInteger(r)||n<0||r<0||r>n||n>=1e10)MathErr();
+ let v=1;
+ if(o==='P'){for(let k=0;k<r;k++)v*=n-k}
+ else{r=Math.min(r,n-r);for(let k=1;k<=r;k++)v=v*(n-r+k)/k}
+ return Math.round(v);
+}
+
+function calc(T){
+ let i=0;
+ const pk=()=>T[i];
+ const fail=type=>{throw{type,pos:i}};
+ const isNum=t=>t!=null&&/^[0-9.]$/.test(t);
+ const starts=t=>t!=null&&(isNum(t)||VARS.includes(t)||['π','e','Ans','Ran#','(','EXP'].includes(t)||t in FN);
+ const close=()=>{if(pk()===')')i++;else if(pk()!=null)fail('Syntax')};
+ function expr(){let v=term();while(pk()==='+'||pk()==='-'){const o=T[i++],r=term();v=o==='+'?v+r:v-r}return v}
+ function term(){let v=comb();for(;;){const t=pk();
+  if(t==='×'||t==='÷'){i++;const r=comb();if(t==='÷'){if(r===0)fail('Math');v/=r}else v*=r}
+  else if(starts(t))v*=comb();else return v}}
+ function comb(){let v=un();while(pk()==='P'||pk()==='C'){const o=T[i++];v=perm(v,un(),o)}return v}
+ function un(){const t=pk();if(t==='neg'||t==='-'){i++;return -un()}if(t==='+'){i++;return un()}return pw()}
+ function pw(){let v=prim();for(;;){const t=pk();
+  if(t==='^('||t==='xrt('){i++;const r=expr();close();v=t==='^('?power(v,r):root(v,r)}
+  else if(t==='x2'){i++;v*=v}
+  else if(t==='x3'){i++;v=v*v*v}
+  else if(t==='inv'){i++;if(v===0)fail('Math');v=1/v}
+  else if(t==='!'){i++;v=fact(v)}
+  else if(t==='%'){i++;v/=100}
+  else return v}}
+ function prim(){const t=pk();
+  if(t==null)fail('Syntax');
+  if(isNum(t)||t==='EXP'){
+   let s='';while(isNum(pk()))s+=T[i++];
+   if((s.match(/\./g)||[]).length>1)fail('Syntax');
+   let v=s===''?1:s==='.'?0:parseFloat(s);
+   if(pk()==='EXP'){i++;let g=1;if(pk()==='neg'||pk()==='-'){g=-1;i++}else if(pk()==='+')i++;
+    let e='';while(/^[0-9]$/.test(pk()??''))e+=T[i++];if(!e)fail('Syntax');v*=10**(g*+e)}
+   return v}
+  if(VARS.includes(t)){i++;return st.v[t]}
+  if(t==='π'){i++;return Math.PI}
+  if(t==='e'){i++;return Math.E}
+  if(t==='Ans'){i++;return st.ans}
+  if(t==='Ran#'){i++;return Math.floor(Math.random()*1000)/1000}
+  if(t==='('){i++;const v=expr();close();return v}
+  if(t in FN){i++;const x=expr();close();const v=FN[t](x);if(!isFinite(v))fail('Math');return v}
+  fail('Syntax')}
+ let v;
+ try{v=expr();if(i<T.length)fail('Syntax')}
+ catch(e){if(e&&e.type){if(e.pos==null)e.pos=i;throw e}throw{type:'Syntax',pos:i}}
+ if(!isFinite(v)||Math.abs(v)>=1e100)throw{type:'Math',pos:T.length};
+ return v;
+}
+
+/* formatting */
+function toFrac(v){
+ if(!isFinite(v)||Number.isInteger(v))return null;
+ const s=Math.sign(v),x=Math.abs(v);let b=x,h0=1,h1=0,k0=0,k1=1;
+ for(let n=0;n<32;n++){
+  const a=Math.floor(b);[h0,h1]=[a*h0+h1,h0];[k0,k1]=[a*k0+k1,k0];
+  if(k0>1e6||h0>1e10)return null;
+  if(Math.abs(x-h0/k0)<1e-10*Math.max(1,x))return k0===1?null:[s*h0,k0];
+  b=1/(b-a);if(!isFinite(b))break;
+ }
+ return null;
+}
+const X10='<span class=x>×10</span>';
+function num(v){
+ const r=+v.toPrecision(10),a=Math.abs(r);
+ if(r===0)return '0';
+ let s;
+ if(a>=1e10||a<0.01){const[m,e]=r.toExponential(9).split('e');s=String(+m)+X10+SUP(+e)}
+ else s=String(r);
+ return s.replace(/-/g,'−');
+}
+const fracH=f=>`${f[0]<0?'−':''}<span class=fr><i>${Math.abs(f[0])}</i><i>${f[1]}</i></span>`;
+function defFrac(T,v){
+ if(!T.some(t=>t==='÷'||t==='inv'))return 0;
+ if(T.some(t=>t==='.'||t in FN||['EXP','π','e','Ran#','%'].includes(t)))return 0;
+ const f=toFrac(v);return f&&f[1]<=9999?1:0;
+}
+function out(){
+ if(st.err)return `<div class=err>${st.err.type==='Math'?'Math':'Syntax'} ERROR<small>[AC] 취소 · [◀][▶] 이동</small></div>`;
+ if(!st.done)return st.t.length?'':'0';
+ if(st.frac){const f=toFrac(st.res);if(f)return fracH(f)}
+ if(st.eng!=null){const m=+(st.res/10**st.eng).toPrecision(10);return (String(m)+X10+SUP(st.eng)).replace(/-/g,'−')}
+ return num(st.res);
+}
+
+/* state actions */
+const POST=['+','-','×','÷','x2','x3','inv','!','^(','xrt(','%','P','C'];
+function ins(t){
+ if(st.done){st.t=POST.includes(t)?['Ans']:[];st.c=st.t.length;st.done=0;st.shown=null;st.eng=null;st.hi=-1}
+ if(st.t.length>=99)return;
+ st.t.splice(st.c,0,t);st.c++;
+}
+function edit(pos){st.done=0;st.shown=null;st.eng=null;st.c=pos??st.t.length}
+function value(){
+ if(st.done)return st.res;
+ if(!st.t.length)return st.ans;
+ try{return calc(st.t)}catch(e){st.err=e;return null}
+}
+function finish(v,shown){st.ans=v;st.res=v;st.done=1;st.shown=shown;st.eng=null;st.frac=0}
+function load(j){
+ const e=st.hist[j];if(!e)return;
+ st.t=[...e.t];st.c=st.t.length;st.err=null;st.ans=e.v;st.res=e.v;st.done=1;st.shown=null;st.eng=null;st.frac=defFrac(e.t,e.v);st.hi=j;
+}
+function cmd(t){
+ switch(t){
+ case 'AC':st.t=[];st.c=0;st.done=0;st.err=null;st.shown=null;st.hy=0;st.hi=-1;break;
+ case 'DEL':if(st.done){edit();break}if(st.c>0){st.t.splice(st.c-1,1);st.c--}break;
+ case 'left':case 'right':
+  if(st.err){const p=Math.min(st.err.pos??st.t.length,st.t.length);st.err=null;st.done=0;st.shown=null;st.c=p;break}
+  if(st.done){edit(t==='right'?0:st.t.length);break}
+  if(t==='left')st.c=st.c>0?st.c-1:st.t.length;else st.c=st.c<st.t.length?st.c+1:0;
+  break;
+ case 'up':case 'down':{
+  if(!st.hist.length||(!st.done&&st.t.length&&!st.err))break;
+  const j=st.hi+(t==='up'?1:-1);
+  if(j<0)break;
+  load(Math.min(j,st.hist.length-1));break}
+ case '=':
+  if(!st.t.length)break;
+  try{const v=calc(st.t);st.ans=v;st.res=v;st.done=1;st.shown=null;st.eng=null;st.frac=defFrac(st.t,v);
+   st.hist.unshift({t:[...st.t],v});if(st.hist.length>30)st.hist.pop();st.hi=0}
+  catch(e){st.err=e}
+  break;
+ case 'MODE':st.drg=(st.drg+1)%3;break;
+ case 'CLR':VARS.forEach(k=>st.v[k]=0);st.ans=0;cmd('AC');break;
+ case 'ENG':case 'ENGL':{
+  if(!st.done||!st.res)break;
+  const e=st.eng==null?Math.floor(Math.log10(Math.abs(st.res))/3)*3+(t==='ENGL'?3:0):st.eng+(t==='ENG'?-3:3);
+  const m=Math.abs(st.res)/10**e;
+  if(m>=1e-3&&m<1e9){st.eng=e;st.frac=0}
+  break}
+ case 'SD':
+  if(!st.done)break;
+  if(st.frac)st.frac=0;else if(toFrac(st.res)){st.frac=1;st.eng=null}else st.eng=null;
+  break;
+ case 'RCL':st.rcl=1;break;
+ case 'STO':st.sto=1;break;
+ case 'M+':case 'M-':{
+  const v=value();if(v==null)break;
+  st.v.M=+(st.v.M+(t==='M+'?v:-v)).toPrecision(15);
+  finish(v,(st.t.length?st.t.map(d).join(''):'Ans')+(t==='M+'?' M+':' M−'));
+  break}
+ }
+}
+const CMD=new Set(['AC','DEL','left','right','up','down','=','MODE','CLR','ENG','ENGL','SD','RCL','STO','M+','M-']);
+const HYP={'sin(':'sinh(','cos(':'cosh(','tan(':'tanh(','asin(':'asinh(','acos(':'acosh(','atan(':'atanh('};
+
+function hit(Kk){
+ let t=Kk.t;
+ if(t==='SHIFT'){st.sh=!st.sh;st.al=0;return render()}
+ if(t==='ALPHA'){st.al=!st.al;st.sh=0;return render()}
+ if(st.err){st.sh=st.al=0;if(['AC','left','right','up','down'].includes(t))cmd(t);return render()}
+ if(st.sto||st.rcl){
+  const k=VARS.includes(Kk.a)?Kk.a:null;
+  if(k){
+   if(st.sto){const v=value();if(v!=null){st.v[k]=v;st.t=[];st.c=0;finish(v,'Ans→'+k)}}
+   else{st.t=[k];st.c=1;finish(st.v[k],k+'=')}
+  }
+  st.sto=st.rcl=st.sh=st.al=0;return render();
+ }
+ if(st.al){st.al=0;if(Kk.a)ins(Kk.a);return render()}
+ if(st.sh){st.sh=0;if(!Kk.s)return render();t=Kk.s[1]}
+ if(t==='hyp'){st.hy=!st.hy;return render()}
+ if(st.hy){st.hy=0;if(HYP[t])t=HYP[t]}
+ if(CMD.has(t))cmd(t);else ins(t);
+ render();
+}
+
+/* keys */
+const KEYS=[];
+const strip=s=>s.replace(/<[^>]+>/g,'');
+function key(Kk){
+ const j=KEYS.push(Kk)-1;
+ return `<div class=kw><div class=lab><span class=s>${Kk.s?Kk.s[0]:''}</span><span class=a>${Kk.a||''}</span></div><button type=button class="k ${Kk.c||''}" data-k=${j} aria-label="${Kk.n||strip(Kk.l)}">${Kk.l}</button></div>`;
+}
+const CTL_L=[{l:'SHIFT',t:'SHIFT',c:'sh'},{l:'ALPHA',t:'ALPHA',c:'al'}];
+const CTL_R=[{l:'MODE',t:'MODE',s:['CLR','CLR']},{l:'ENG',t:'ENG',s:['←ENG','ENGL']}];
+const FNK=[
+ {l:'√',t:'√(',s:['∛','∛(']},
+ {l:'x'+SUP(2),t:'x2',s:['x'+SUP(3),'x3'],n:'x 제곱'},
+ {l:'x'+SUP('y'),t:'^(',s:[SUP('x')+'√','xrt('],n:'거듭제곱'},
+ {l:'log',t:'log(',s:['10'+SUP('x'),'10^(']},
+ {l:'ln',t:'ln(',s:['e'+SUP('x'),'e^(']},
+ {l:'x'+SUP('−1'),t:'inv',s:['x!','!'],n:'역수'},
+ {l:'(−)',t:'neg',a:'A',n:'음수 부호'},
+ {l:'Abs',t:'Abs(',s:['Ran#','Ran#'],a:'B'},
+ {l:'hyp',t:'hyp',a:'C'},
+ {l:'sin',t:'sin(',s:['sin'+SUP('−1'),'asin('],a:'D'},
+ {l:'cos',t:'cos(',s:['cos'+SUP('−1'),'acos('],a:'E'},
+ {l:'tan',t:'tan(',s:['tan'+SUP('−1'),'atan('],a:'F'},
+ {l:'RCL',t:'RCL',s:['STO','STO']},
+ {l:'%',t:'%'},
+ {l:'(',t:'('},
+ {l:')',t:')',a:'X'},
+ {l:'S⇔D',t:'SD',a:'Y',n:'분수 소수 전환'},
+ {l:'M+',t:'M+',s:['M−','M-'],a:'M'}
+];
+const NUMK=[
+ ...'789'.split('').map(x=>({l:x,t:x,c:'n'})),{l:'DEL',t:'DEL',c:'n o sm'},{l:'AC',t:'AC',c:'n o sm'},
+ ...'456'.split('').map(x=>({l:x,t:x,c:'n'})),{l:'×',t:'×',s:['nPr','P'],c:'n'},{l:'÷',t:'÷',s:['nCr','C'],c:'n'},
+ ...'123'.split('').map(x=>({l:x,t:x,c:'n'})),{l:'+',t:'+',c:'n'},{l:'−',t:'-',c:'n',n:'빼기'},
+ {l:'0',t:'0',c:'n'},{l:'.',t:'.',c:'n',n:'소수점'},{l:'×10'+SUP('x'),t:'EXP',s:['π','π'],a:'e',c:'n sm',n:'곱하기 10의 거듭제곱'},{l:'Ans',t:'Ans',c:'n sm'},{l:'=',t:'=',c:'n'}
+];
+const $=id=>document.getElementById(id);
+const pad=`<div class=pad><button type=button class=pu data-p=up aria-label="위">▲</button><button type=button class=pd data-p=down aria-label="아래">▼</button><button type=button class=pl data-p=left aria-label="왼쪽">◀</button><button type=button class=pr data-p=right aria-label="오른쪽">▶</button></div>`;
+$('ctl').innerHTML=CTL_L.map(key).join('')+pad+CTL_R.map(key).join('');
+$('fn').innerHTML=FNK.map(key).join('');
+$('num').innerHTML=NUMK.map(key).join('');
+
+const KBH=[['0–9 . + − ( )','같은 키'],['*  /','× ÷'],['^','xʸ'],['Enter','='],['Backspace','DEL'],['Esc','AC'],['s c t','sin cos tan'],['l / n','log / ln'],['r','√'],['p','π'],['!','x!'],['← → ↑ ↓','커서·기록']];
+$('kb').innerHTML=KBH.map(([a,b])=>`<div><kbd>${a}</kbd><span>${b}</span></div>`).join('');
+
+/* render */
+const inEl=$('in'),outEl=$('out'),indEl=$('ind'),histEl=$('hist');
+const SK='sx26-calc-v1';
+function save(){try{localStorage.setItem(SK,JSON.stringify({ans:st.ans,v:st.v,hist:st.hist,drg:st.drg}))}catch(e){}}
+function render(){
+ const on={S:st.sh,A:st.al,M:st.v.M!==0,STO:st.sto,RCL:st.rcl,hyp:st.hy,D:st.drg===0,R:st.drg===1,G:st.drg===2};
+ for(const s of indEl.children)s.classList.toggle('on',!!on[s.dataset.i]);
+ let h;
+ if(st.done&&st.shown!=null)h=st.shown;
+ else{const p=st.t.map(d);if(!st.done&&!st.err)p.splice(st.c,0,'<span class=cur></span>');h=p.join('')}
+ inEl.innerHTML=h;
+ const cu=inEl.querySelector('.cur');
+ if(cu){const x=cu.offsetLeft,w=inEl.clientWidth;
+  if(x>inEl.scrollLeft+w-10)inEl.scrollLeft=x-w+10;else if(x<inEl.scrollLeft+10)inEl.scrollLeft=Math.max(0,x-10)}
+ else inEl.scrollLeft=0;
+ outEl.innerHTML=out();
+ histEl.innerHTML=st.hist.length
+  ?st.hist.map((e,j)=>{const f=defFrac(e.t,e.v)&&toFrac(e.v);return `<li><button type=button data-h=${j} class="${st.done&&j===st.hi?'sel':''}"><span>${e.t.map(d).join('')}</span><b>${f?fracH(f):num(e.v)}</b></button></li>`}).join('')
+  :'<li class=empty>아직 계산 기록이 없습니다.</li>';
+ $('exn').hidden=!st.hist.some(e=>e.ex);
+ save();
+}
+
+/* restore or seed */
+const KNOWN=new Set([...'0123456789.',...VARS,...POST,'neg','EXP','π','e','Ans','Ran#','(',')',...Object.keys(FN)]);
+let restored=false;
+try{
+ const o=JSON.parse(localStorage.getItem(SK)||'null');
+ if(o){
+  st.ans=Number(o.ans)||0;
+  for(const k of VARS)st.v[k]=Number(o.v&&o.v[k])||0;
+  st.hist=Array.isArray(o.hist)?o.hist.filter(h=>h&&Array.isArray(h.t)&&h.t.every(x=>KNOWN.has(x))&&isFinite(h.v)).map(h=>({t:h.t,v:Number(h.v),ex:!!h.ex})).slice(0,30):[];
+  st.drg=[0,1,2].includes(o.drg)?o.drg:0;
+  restored=true;
+ }
+}catch(e){}
+if(!restored||!st.hist.length){
+ for(const T of [['sin(','3','0',')'],['5','C','2'],['1','÷','3','+','1','÷','6']]){
+  try{const v=calc(T);st.hist.unshift({t:T,v,ex:true})}catch(e){}
+ }
+}
+if(st.hist.length)load(0);
+
+/* events */
+$('calc').addEventListener('click',e=>{
+ const b=e.target.closest('[data-k],[data-p]');if(!b)return;
+ hit(b.dataset.p?{t:b.dataset.p}:KEYS[+b.dataset.k]);
+});
+histEl.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;st.err=null;st.sh=st.al=st.sto=st.rcl=0;load(+b.dataset.h);render()});
+$('clrh').addEventListener('click',()=>{st.hist=[];st.hi=-1;render()});
+const KB={'Enter':'=','=':'=','Backspace':'DEL','Escape':'AC','Delete':'AC','ArrowLeft':'left','ArrowRight':'right','ArrowUp':'up','ArrowDown':'down','*':'×','/':'÷','^':'^(','s':'sin(','c':'cos(','t':'tan(','l':'log(','n':'ln(','r':'√(','p':'π','!':'!','%':'%','(':'(',')':')','+':'+','-':'-','.':'.'};
+addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const t=/^[0-9]$/.test(e.key)?e.key:KB[e.key];
+ if(!t)return;
+ e.preventDefault();
+ st.sh=st.al=0;
+ hit({t});
+ const j=KEYS.findIndex(k=>k.t===t);
+ const b=j>=0?document.querySelector(`[data-k="${j}"]`):null;
+ if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),110)}
+});
+render();
+}
+</script>
+</body>
+</html>

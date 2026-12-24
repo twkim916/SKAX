@@ -1,0 +1,24 @@
+# 업로드하지 않을 자료
+/강의자료/
+/driveAddress.txt
+/활동정리_day1-day7.md
+
+# 비밀 정보
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# 캐시, 설치 파일
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+
+# 합치기 전 각 폴더의 git 이력 백업
+/.git-backup/
+
+# 공개하지 않고 PC에만 두는 파일
+/cardnews/
+/day1/profile.html
+/day5/profile.html

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>내 규정 관리</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+      background: #f5f6f8;
+      color: #1f2328;
+    }
+    header {
+      background: #fff;
+      border-bottom: 1px solid #e3e5e8;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { font-size: 18px; margin: 0; }
+    main { max-width: 820px; margin: 32px auto; padding: 0 16px; }
+    .card {
+      background: #fff;
+      border: 1px solid #e3e5e8;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .login { max-width: 380px; margin: 80px auto; }
+    .login h2 { margin-top: 0; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
+    input, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #ccd0d5;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 14px;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    input:focus, textarea:focus { outline: 2px solid #3b82f6; border-color: transparent; }
+    button {
+      padding: 9px 16px;
+      border: 0;
+      border-radius: 6px;
+      background: #2563eb;
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    button:disabled { background: #9ca3af; cursor: default; }
+    button.secondary { background: #e5e7eb; color: #1f2328; }
+    button.secondary:hover { background: #d1d5db; }
+    .login button { width: 100%; margin-top: 18px; }
+    .user { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #57606a; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+    }
+    .row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .meta { font-size: 12px; color: #8b949e; }
+    .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; align-items: center; }
+    .msg { font-size: 13px; margin-top: 12px; min-height: 18px; }
+    .msg.error { color: #cf222e; }
+    .msg.ok { color: #1a7f37; }
+    .empty { text-align: center; color: #57606a; }
+    .hint { font-size: 12px; color: #8b949e; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>내 규정 관리</h1>
+    <div class="user" id="userBox" hidden>
+      <span id="userEmail"></span>
+      <button class="secondary" id="logoutBtn">로그아웃</button>
+    </div>
+  </header>
+
+  <!-- 로그인 화면 -->
+  <section id="loginView" class="card login" hidden>
+    <h2>로그인</h2>
+    <form id="loginForm">
+      <label for="email">이메일</label>
+      <input id="email" type="email" autocomplete="username" required />
+      <label for="password">비밀번호</label>
+      <input id="password" type="password" autocomplete="current-password" required />
+      <button type="submit" id="loginBtn">로그인</button>
+    </form>
+    <div class="msg error" id="loginMsg"></div>
+  </section>
+
+  <!-- 규정 목록 화면 -->
+  <main id="appView" hidden>
+    <div id="list"></div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://jjxbpmgqbpcspjcbgekk.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_T6A8g7-sM15z1HE3m6cdmg_JdDaE0-6";
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const $ = (id) => document.getElementById(id);
+
+    // ---------- 화면 전환 ----------
+    async function render(session) {
+      if (!session) {
+        $("loginView").hidden = false;
+        $("appView").hidden = true;
+        $("userBox").hidden = true;
+        return;
+      }
+      $("loginView").hidden = true;
+      $("appView").hidden = false;
+      $("userBox").hidden = false;
+      $("userEmail").textContent = session.user.email;
+      await loadRegulations();
+    }
+
+    // ---------- 로그인 / 로그아웃 ----------
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("loginBtn").disabled = true;
+      $("loginMsg").textContent = "";
+      const { error } = await db.auth.signInWithPassword({
+        email: $("email").value.trim(),
+        password: $("password").value,
+      });
+      $("loginBtn").disabled = false;
+      if (error) $("loginMsg").textContent = "로그인 실패: " + error.message;
+    });
+
+    $("logoutBtn").addEventListener("click", () => db.auth.signOut());
+
+    db.auth.onAuthStateChange((_event, session) => {
+      // 콜백 안에서 바로 await 하지 않도록 다음 틱으로 넘김
+      setTimeout(() => render(session), 0);
+    });
+
+    // ---------- 규정 조회 (RLS가 본인 규정만 돌려줌) ----------
+    async function loadRegulations() {
+      const list = $("list");
+      list.innerHTML = '<div class="card empty">불러오는 중…</div>';
+
+      const { data, error } = await db
+        .from("data")
+        .select("id, category, title, content, created_at")
+        .order("id");
+
+      list.innerHTML = "";
+      if (error) {
+        list.innerHTML = '<div class="card msg error"></div>';
+        list.firstChild.textContent = "조회 실패: " + error.message;
+        return;
+      }
+      if (!data.length) {
+        list.innerHTML = '<div class="card empty">배정된 규정이 없습니다.</div>';
+        return;
+      }
+      data.forEach((row) => list.appendChild(regulationCard(row)));
+    }
+
+    // ---------- 규정 카드 + 수정 ----------
+    function regulationCard(row) {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="row-head">
+          <span class="badge"></span>
+          <span class="meta"></span>
+        </div>
+        <label>제목</label>
+        <input class="title" />
+        <label>내용</label>
+        <textarea class="content"></textarea>
+        <div class="actions">
+          <span class="msg"></span>
+          <button class="secondary reset">되돌리기</button>
+          <button class="save">저장</button>
+        </div>`;
+
+      card.querySelector(".badge").textContent = row.category;
+      card.querySelector(".meta").textContent = "#" + row.id;
+      const title = card.querySelector(".title");
+      const content = card.querySelector(".content");
+      const msg = card.querySelector(".msg");
+      const saveBtn = card.querySelector(".save");
+
+      let original = { title: row.title, content: row.content ?? "" };
+      const fill = () => { title.value = original.title; content.value = original.content; };
+      fill();
+
+      card.querySelector(".reset").addEventListener("click", () => {
+        fill();
+        msg.textContent = "";
+      });
+
+      saveBtn.addEventListener("click", async () => {
+        if (!title.value.trim()) {
+          msg.className = "msg error";
+          msg.textContent = "제목을 입력하세요.";
+          return;
+        }
+        saveBtn.disabled = true;
+        msg.className = "msg";
+        msg.textContent = "저장 중…";
+
+        const { data, error } = await db
+          .from("data")
+          .update({ title: title.value.trim(), content: content.value })
+          .eq("id", row.id)
+          .select("title, content");
+
+        saveBtn.disabled = false;
+        if (error) {
+          msg.className = "msg error";
+          msg.textContent = "저장 실패: " + error.message;
+        } else if (!data.length) {
+          // RLS로 막히면 에러 없이 0건이 반환됨
+          msg.className = "msg error";
+          msg.textContent = "수정 권한이 없습니다.";
+        } else {
+          original = { title: data[0].title, content: data[0].content ?? "" };
+          fill();
+          msg.className = "msg ok";
+          msg.textContent = "저장했습니다.";
+        }
+      });
+
+      return card;
+    }
+  </script>
+</body>
+</html>

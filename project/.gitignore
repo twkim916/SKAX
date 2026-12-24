@@ -1,0 +1,20 @@
+# 비밀 정보
+.env
+.env.*
+**/.streamlit/secrets.toml
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+dist/
+*.egg-info/
+
+# 수집한 데이터 (OpenF1, 재배포하지 않음)
+data/
+
+# 발표 자료 (이름과 학번이 들어 있다)
+presentation/
